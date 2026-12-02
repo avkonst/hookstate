@@ -26,7 +26,7 @@
     "@hookstate/todolist": "workspace:*",
     "@hookstate/validation": "workspace:*",
     "@mdx-js/react": "^3.1.1",
-    "broadcast-channel": "^4.20.2",
+    "broadcast-channel": "^7.4.0",
     "classnames": "^2.5.1",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",

@@ -27,7 +27,7 @@
     },
     "devDependencies": {
         "@hookstate/core": "workspace:*",
-        "broadcast-channel": "^4.20.2"
+        "broadcast-channel": "^7.4.0"
     },
     "files": [
         "dist"
