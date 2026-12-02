@@ -1045,9 +1045,9 @@ See more at [StateFragment](#statefragment)
 
 Defined in: [index.ts:881](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L881)
 
-If state is promised, then it returns a component which integrates with React 18 Suspend feature automatically.
-Note, that React 18 Suspend support for data loading is still experimental,
-but it worked as per our experiments and testing.
+If the state is promised, returns an element that suspends rendering until
+the promise settles, so the nearest `React.Suspense` boundary shows its
+fallback meanwhile. Otherwise, returns `undefined`.
 
 #### Type Parameters
 

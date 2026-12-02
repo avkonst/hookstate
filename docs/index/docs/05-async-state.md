@@ -32,7 +32,7 @@ setTimeout(() => state.set(...), 1000)
 
 ## Suspending rendering until asynchronous state is loaded
 
-Suspend is a React 18 feature. Hookstate provides integration with it in 2 ways:
+While a state is loading, Hookstate can suspend rendering, so the nearest `React.Suspense` boundary shows its fallback. It provides 2 ways to do it:
 - the [suspend](typedoc-hookstate-core#suspend) function
 - and the `suspend` option of the `StateFragment` component.
 
