@@ -174,13 +174,17 @@ export interface StateMethods<S, E> {
      * If the additional option `noproxy` is set, the method will return
      * the original data object without wrapping it by proxy.
      * All properties of the object will be marked as used and on change will trigger the rerender.
-     * 
+     * With `noproxy: true`, the returned type is the state's own type `S`,
+     * not `Immutable<S>`, so the object can be passed where `S` is expected.
+     * It is still the state's data: change it with `set` or `merge`, never in place.
+     *
      * If the additional option `stealth` is set, the method will not mark
      * the object as used and it will not trigger the rerender if it is changed.
      * It might be helpful to use it during debugging, for example:
      * `console.log(state.get({ stealth: true }))`.
-     * If you use it, make sure you know what you are doing. 
+     * If you use it, make sure you know what you are doing.
      */
+    get(options: { noproxy: true, stealth?: boolean }): S;
     get(options?: { noproxy?: boolean, stealth?: boolean }): Immutable<S>;
 
     /**
@@ -1320,7 +1324,9 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
         return this.valueSource;
     }
 
-    get(options?: { noproxy?: boolean, stealth?: boolean, __internalAllowPromised?: boolean }): Immutable<S> {
+    get(options: { noproxy: true, stealth?: boolean }): S;
+    get(options?: { noproxy?: boolean, stealth?: boolean, __internalAllowPromised?: boolean }): Immutable<S>;
+    get(options?: { noproxy?: boolean, stealth?: boolean, __internalAllowPromised?: boolean }): S | Immutable<S> {
         const valueSource = this.getUntracked(options?.__internalAllowPromised)
         if (options?.stealth) {
             return valueSource as Immutable<S>;
