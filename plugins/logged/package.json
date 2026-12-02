@@ -1,6 +1,6 @@
 {
     "name": "@hookstate/logged",
-    "version": "4.0.0",
+    "version": "4.0.1",
     "description": "Plugin for @hookstate/core to enable logging into console when state is created/updated/destroyed.",
     "license": "MIT",
     "author": {
