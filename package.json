@@ -28,7 +28,8 @@
         "docs:start": "pnpm --filter \"@hookstate/docs^...\" run build && pnpm --filter @hookstate/docs run start",
         "clean": "pnpm -r run clean",
         "changeset": "changeset",
-        "demos:build": "pnpm --filter \"@hookstate/todolist...\" --filter \"@hookstate/strictmode...\" run build && pnpm --filter @hookstate/todolist run build:app"
+        "demos:build": "pnpm --filter \"@hookstate/todolist...\" --filter \"@hookstate/strictmode...\" run build && pnpm --filter @hookstate/todolist run build:app",
+        "docs:typecheck": "tsc -p docs/index"
     },
     "devDependencies": {
         "@changesets/cli": "^3.1.0",

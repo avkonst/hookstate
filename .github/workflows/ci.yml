@@ -24,6 +24,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # The site's own TypeScript, the examples included, type checked strictly.
+      - run: pnpm docs:typecheck
       # The documentation site embeds the todolist demo and fails on broken
       # links and anchors, including those into the generated API page.
       - run: pnpm docs:build
@@ -76,6 +78,8 @@ jobs:
       - uses: nicknovitski/nix-develop@9be7cfb4b10451d3390a75dc18ad0465bed4932a # v1.2.1
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # The site's own TypeScript, the examples included, type checked strictly.
+      - run: pnpm docs:typecheck
       # changeset publish creates annotated tags, which need a committer.
       - run: |
           git config user.name "github-actions[bot]"

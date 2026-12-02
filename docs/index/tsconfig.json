@@ -1,7 +1,19 @@
+// Type checks the site's own TypeScript, the examples included, strictly,
+// as users' code is: `pnpm docs:typecheck` (#323). Docusaurus compiles it
+// without checking types.
 {
-  // This file is not used in compilation. It is here just for a nice editor experience.
-  "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    "baseUrl": "."
-  }
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "types": ["@docusaurus/module-type-aliases", "node"],
+    "paths": { "@site/*": ["./*"] }
+  },
+  "include": ["src"]
 }

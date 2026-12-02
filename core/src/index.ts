@@ -361,24 +361,29 @@ export interface SetActionDescriptor {
  * Set of callbacks, an extension may subscribe to.
  * 
  * [Learn more...](https://hookstate.js.org/docs/writing-extension)
+ *
+ * The callbacks are methods, not function properties, so that an extension
+ * with methods of its own can be passed where any extension is accepted,
+ * `ExtensionFactory<S, I, StateExtensionUnknown>`, also under TypeScript's
+ * `strictFunctionTypes`.
  */
 export interface Extension<S, I, E> {
-    readonly onCreate?: (
+    onCreate?(
         state: State<S, {}>,
         extensionsCallbacks: {
             [K in keyof I]: (i: State<StateValueAtPath, E & I>) => I[K];
         },
-    ) => { readonly [K in keyof Required<E>]: (state: State<StateValueAtPath, E & I>) => E[K]; },
-    readonly onInit?: (
+    ): { readonly [K in keyof Required<E>]: (state: State<StateValueAtPath, E & I>) => E[K]; };
+    onInit?(
         state: State<S, E & I>,
         extensionsCallbacks: {
             [K in keyof E & I]: (i: State<StateValueAtPath, E & I>) => (E & I)[K];
         }
-    ) => void,
-    readonly onPreset?: (state: State<StateValueAtPath, E & I>, value: StateValueAtPath, rootState: State<StateValueAtRoot, E & I>) => void,
-    readonly onPremerge?: (state: State<StateValueAtPath, E & I>, value: StateValueAtPath, rootState: State<StateValueAtRoot, E & I>) => void,
-    readonly onSet?: (state: State<StateValueAtPath, E & I>, descriptor: SetActionDescriptor, rootState: State<StateValueAtRoot, E & I>) => void,
-    readonly onDestroy?: (state: State<S, E & I>) => void,
+    ): void;
+    onPreset?(state: State<StateValueAtPath, E & I>, value: StateValueAtPath, rootState: State<StateValueAtRoot, E & I>): void;
+    onPremerge?(state: State<StateValueAtPath, E & I>, value: StateValueAtPath, rootState: State<StateValueAtRoot, E & I>): void;
+    onSet?(state: State<StateValueAtPath, E & I>, descriptor: SetActionDescriptor, rootState: State<StateValueAtRoot, E & I>): void;
+    onDestroy?(state: State<S, E & I>): void;
 };
 
 export type ExtensionFactory<S, I, E> = (typemarker?: __State<S, I>) => Extension<S, I, E>

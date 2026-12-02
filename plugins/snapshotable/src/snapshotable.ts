@@ -12,14 +12,14 @@ import {
 export type SnapshotMode = 'upsert' | 'insert' | 'update' | 'delete' | 'lookup';
 
 export interface Snapshotable<K extends string = string> {
-    snapshot<S extends InferStateValueType<this>>(key?: K, mode?: SnapshotMode): State<S> | undefined;
-    rollback<S extends InferStateValueType<this>>(key?: K): State<S> | undefined;
+    snapshot(key?: K, mode?: SnapshotMode): State<InferStateValueType<this>> | undefined;
+    rollback(key?: K): State<InferStateValueType<this>> | undefined;
     modified(key?: K): boolean;
     unmodified(key?: K): boolean;
 }
 
 export function snapshotable<K extends string = string, S = StateValueAtPath, E = StateExtensionUnknown>(options?: {
-    snapshotExtensions?: (key: string) => ExtensionFactory<S, {}, {}>
+    snapshotExtensions?: (key: string) => ExtensionFactory<S, {}, StateExtensionUnknown>
 }): ExtensionFactory<S, E, Snapshotable<K>> {
     return () => ({
         onCreate: (_, dependencies) => {
