@@ -52,3 +52,33 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Publishes the packages whose version is not on npm yet, which are the ones
+  # a committed `pnpm changeset version` bumped, and pushes their release tags.
+  # npm trusts this workflow and environment (trusted publishing), so no token
+  # is stored, and the packages get provenance. With nothing to publish, it
+  # does nothing.
+  release:
+    needs: check
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # pushes the release tags
+      id-token: write # npm trusted publishing
+    environment: npm
+    concurrency:
+      group: npm-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - uses: nicknovitski/nix-develop@9be7cfb4b10451d3390a75dc18ad0465bed4932a # v1.2.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # changeset publish creates annotated tags, which need a committer.
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - run: pnpm changeset publish
+      - run: git push origin --tags

@@ -28,7 +28,6 @@
         "docs:start": "pnpm --filter \"@hookstate/docs^...\" run build && pnpm --filter @hookstate/docs run start",
         "clean": "pnpm -r run clean",
         "changeset": "changeset",
-        "release": "pnpm build && changeset publish",
         "demos:build": "pnpm --filter \"@hookstate/todolist...\" --filter \"@hookstate/strictmode...\" run build && pnpm --filter @hookstate/todolist run build:app"
     },
     "devDependencies": {
