@@ -509,3 +509,17 @@ test('object: should do destructure of nullable', async () => {
     expect(field?.get()).toEqual(1);
     expect(optional?.get()).toEqual(undefined);
 })
+// #374: a state's nested states are its value's string and number keys.
+// Symbol keys are left to the values, where extensions keep hidden data.
+test('object: nested with a symbol key is an error, for types and at runtime', async () => {
+    const id = Symbol('id')
+    const state = hookstate<{ [id]: string, a: string }>({ [id]: 'hidden', a: 'a' })
+
+    // @ts-expect-error a symbol is not a key of nested states
+    expect(() => state.nested(id)).toThrow('Error: HOOKSTATE-112 [path: /]. See https://hookstate.js.org/docs/exceptions#hookstate-112')
+    // @ts-expect-error nor a property of the state
+    expect(state[id]).toBeUndefined()
+
+    expect(state.nested('a').get()).toStrictEqual('a')
+    expect(state.get({ noproxy: true })[id]).toStrictEqual('hidden')
+});

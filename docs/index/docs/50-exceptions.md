@@ -203,6 +203,18 @@ Hookstate handles correctly the cases when you call methods of instances of othe
 
 Deprecated in Hookstate 4.0.2. Earlier versions raised it when a component was passed a different state on rerender, for example after hot module replacement created a global state again. Now, the component switches to the new state ([see more](global-state#global-state-and-hot-module-replacement)).
 
+## HOOKSTATE-112
+
+Happens when [nested](typedoc-hookstate-core#nested) is called with a symbol key. A state's nested states are its value's string and number keys. Symbol keys are not nested states: they stay on the value, where extensions keep hidden data, and are read from the value:
+
+```tsx
+const id = Symbol('id')
+const state = hookstate({ [id]: 'hidden', a: 'a' })
+
+state.nested(id) // <== HOOKSTATE-112
+state.get({ noproxy: true })[id] // <== OK
+```
+
 ## HOOKSTATE-120
 
 Deprecated in Hookstate 4.

@@ -223,9 +223,10 @@ export interface StateMethods<S, E> {
      * 
      * [Learn more about nested states...](https://hookstate.js.org/docs/nested-state)
      * 
-     * @param key child property name or index
+     * @param key child property name or index. Symbol keys are not
+     * nested states: they stay on the value, where extensions keep hidden data.
      */
-    nested<K extends keyof S>(key: K): State<S[K], E>;
+    nested<K extends Exclude<keyof S, symbol>>(key: K): State<S[K], E>;
 
     /**
      * If state value is null or undefined, returns state value.
@@ -302,7 +303,8 @@ export type InferReturnType<V> = V extends (...args: any) => (infer R) ? InferRe
 export type State<S, E = {}> = __State<S, E> & StateMethods<S, E> & E & (
     S extends ReadonlyArray<infer U> ? ReadonlyArray<State<U, E>> :
     S extends object ? Omit<
-        { readonly [K in keyof Required<S>]: State<S[K], E>; },
+        // symbol keys are not nested states, see nested
+        { readonly [K in Exclude<keyof Required<S>, symbol>]: State<S[K], E>; },
         keyof StateMethods<S, E> | InferKeysOfType<S, Function> | keyof E
     > : {}
 );
@@ -937,6 +939,7 @@ enum ErrorId {
 
     GetProperty_Function = 110,
     InitStateStoreSwitchover = 111,
+    Nested_Symbol = 112,
 
     GetUnknownPlugin = 120,
 
@@ -1566,7 +1569,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
         }
     }
 
-    nested<K extends keyof S>(key: K): State<S[K], E> {
+    nested<K extends Exclude<keyof S, symbol>>(key: K): State<S[K], E> {
         return this.child(key as string | number).self() as State<S[K], E>
     }
 
@@ -1846,9 +1849,9 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                     if (!Number.isInteger(index)) {
                         return undefined;
                     }
-                    return this.nested(index as keyof S)
+                    return this.nested(index as Exclude<keyof S, symbol>)
                 }
-                return this.nested(prop.toString() as keyof S)
+                return this.nested(prop.toString() as Exclude<keyof S, symbol>)
             }
 
             switch (key) {
@@ -1873,7 +1876,12 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                 case 'merge':
                     return (p: SetPartialStateAction<S>) => this.merge(p)
                 case 'nested':
-                    return (p: keyof S) => nestedGetter(p)
+                    return (p: keyof S) => {
+                        if (typeof p === 'symbol') {
+                            throw new StateInvalidUsageError(this.path, ErrorId.Nested_Symbol)
+                        }
+                        return nestedGetter(p)
+                    }
                 default:
                     // check if extension method
                     let ext = this.store.extension
