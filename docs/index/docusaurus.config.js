@@ -133,7 +133,32 @@ const config = {  title: 'Hookstate',
         }
       }),
     ],
-  ]
+  ],
+  plugins: [
+    [
+      // GitHub Pages has no server-side redirects, so the URLs of the old
+      // site's code samples are pages that redirect in the browser.
+      '@docusaurus/plugin-client-redirects',
+      {
+        redirects: [
+          { from: ['/demo', '/demo-todolist'], to: '/docs/getting-started' },
+          { from: '/global-getting-started', to: '/docs/global-state' },
+          { from: '/global-getting-started-interface', to: '/docs/exporting-state' },
+          { from: '/local-getting-started', to: '/docs/local-state' },
+          { from: '/local-complex-from-documentation', to: '/docs/scoped-state' },
+          { from: '/local-async-state', to: '/docs/asynchronous-state' },
+          { from: '/local-complex-tree-structure', to: '/docs/recursive-state' },
+          { from: '/performance-demo-large-table', to: '/docs/performance-frequent-updates' },
+          { from: '/performance-demo-large-form', to: '/docs/performance-large-state' },
+          { from: '/global-multiple-consumers-statefragment', to: '/docs/state-without-usestate' },
+          { from: ['/plugin-initial', '/plugin-initial-statefragment', '/plugin-touched'], to: '/docs/extensions-snapshotable' },
+          { from: ['/plugin-persistence', '/docs/extensions-persistence'], to: '/docs/extensions-localstored' },
+          { from: '/plugin-validation', to: '/docs/extensions-validation' },
+          { from: ['/plugin-untracked', '/docs/extensions-touched'], to: '/docs/extensions-overview' },
+        ],
+      },
+    ],
+  ],
 };
 
 module.exports = config;

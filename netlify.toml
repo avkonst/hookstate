@@ -1,3 +1,6 @@
+# Temporary: hookstate.js.org points at Netlify until js.org switches it to
+# GitHub Pages, which CI deploys to. Then remove this file and the Netlify site.
+#
 # Netlify installs the pnpm version that package.json's packageManager field
 # names. Node 24 still bundles Corepack, which Netlify has used for that; Node
 # 26 does not, and pnpm 12 installs have failed on it there.

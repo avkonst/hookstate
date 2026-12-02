@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "start": "docusaurus start --no-open --host 0.0.0.0",
-    "build": "pnpm run build:api && docusaurus build && cp .netlify-headers build/_headers && cp .netlify-redirects build/_redirects",
+    "build": "pnpm run build:api && docusaurus build",
     "build:api": "typedoc && node scripts/finish-api-page.mjs",
     "clear": "docusaurus clear",
     "swizzle": "docusaurus swizzle"
   },
   "dependencies": {
     "@docusaurus/core": "^3.10.2",
+    "@docusaurus/plugin-client-redirects": "^3.10.2",
     "@docusaurus/preset-classic": "^3.10.2",
     "@hookstate/broadcasted": "workspace:*",
     "@hookstate/clonable": "workspace:*",
