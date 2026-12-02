@@ -314,7 +314,8 @@ export function broadcasted<S, E>(options?: {
                     submitValue(
                         (s.promised || s.error !== undefined)
                             ? { path: s.path }
-                            : { path: s.path, value: s.value },
+                            // the raw value: a BroadcastChannel cannot copy the state's proxy
+                            : { path: s.path, value: s.get({ noproxy: true }) },
                         generateUniqueId())
                 }
             }
