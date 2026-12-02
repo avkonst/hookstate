@@ -1305,6 +1305,12 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
     private valueUsedNoProxy: boolean | undefined;
     private valueUsedNoProxyPrevious: boolean | undefined;
     private valueUsed: StateValueAtPath = UnusedValue;
+    // The proxy last made for the value, with the value and store edition it
+    // was made for. A later render reuses it while neither has changed, so
+    // `state.value` stays the same object until the state changes and can be
+    // in an effect's dependency list (#420). Values change in place, so the
+    // edition, not the value object, tells that nothing has changed.
+    private valueProxyMade: { proxy: StateValueAtPath, source: S, edition: number } | undefined;
 
     private selfUsed: State<S, E> | undefined;
 
@@ -1330,6 +1336,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
             delete this.selfUsed;
             delete this.childrenCreated
             delete this.childrenUsedPrevious
+            delete this.valueProxyMade
         } else {
             this.valueUsedNoProxyPrevious = this.valueUsedNoProxy;
             this.childrenUsedPrevious = this.childrenUsed;
@@ -1395,11 +1402,16 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
             return valueSource as Immutable<S>;
         }
         if (this.valueUsed === UnusedValue) {
-            if (Array.isArray(valueSource)) {
+            const made = this.valueProxyMade;
+            if (made && made.source === valueSource && made.edition === this.valueEdition) {
+                this.valueUsed = made.proxy;
+            } else if (Array.isArray(valueSource)) {
                 this.valueUsed = this.valueArrayImpl(valueSource as unknown as StateValueAtPath[]);
+                this.valueProxyMade = { proxy: this.valueUsed, source: valueSource, edition: this.valueEdition };
             } else if (Object(valueSource) === valueSource) {
                 if ((valueSource as StateValueAtPath).constructor?.name === "Object") {
                     this.valueUsed = this.valueObjectImpl(valueSource as unknown as object);
+                    this.valueProxyMade = { proxy: this.valueUsed, source: valueSource, edition: this.valueEdition };
                 } else {
                     // any other object except Object, for example Date
                     this.valueUsedNoProxy = true

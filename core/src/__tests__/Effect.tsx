@@ -1,6 +1,6 @@
-import { hookstate, useHookstate } from '../';
+import { hookstate, useHookstate, State } from '../';
 
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, render, act } from '@testing-library/react';
 // core intercepts useEffect by replacing it on React's exports object. A
 // bundled app reads React.useEffect when the hook runs, so it gets the
 // interceptor; under Vitest, Node's ESM loader binds a named
@@ -1040,3 +1040,36 @@ test('object: should rerender if 1 state used in 2 useEffect (scopped state)', a
     expect(effectTimes1).toStrictEqual(3);
     expect(effectTimes2).toStrictEqual(2);
 });
+// #420: the value of an unchanged state, in an effect's dependency list, was a
+// new object on every render, so the effect ran on every render; this one
+// sets the parent's state, which rendered the child again, without end.
+test('object: value of an unchanged state is the same object across renders', async () => {
+    let effectTimes = 0
+    const Child = (props: { state: State<{}> }) => {
+        const state2 = useHookstate({})
+        React.useEffect(() => {
+            effectTimes += 1
+            if (effectTimes <= 10) { // ends the loop, if any, so the test fails instead of hanging
+                props.state.set({})
+            }
+        }, [state2.value])
+        return <></>
+    }
+    const Parent = () => {
+        const state = useHookstate({})
+        React.useEffect(() => {
+            state.value // used, so setting it renders the parent again
+        }, [state])
+        return <Child state={state} />
+    }
+
+    render(<Parent />)
+    expect(effectTimes).toStrictEqual(1)
+
+    // a change of the state gives a new value object, and the effect runs
+    const { result } = renderHook(() => useHookstate({ a: 1 }))
+    const before = result.current.value
+    act(() => result.current.a.set(2))
+    expect(result.current.value).not.toBe(before)
+    expect(result.current.value.a).toStrictEqual(2)
+})
