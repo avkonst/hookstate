@@ -43,3 +43,20 @@ test('get with noproxy returns the mutable value type, other reads stay immutabl
     // @ts-expect-error a boolean that may be false does not select the raw type
     takesValue(state.get({ noproxy: Math.random() > 0.5 }))
 });
+test('properties typed any are nested states, properties holding functions are not', () => {
+    interface Value { a: any, o: object, u: unknown, f: () => void }
+    const state = hookstate<Value>({ a: 1, o: {}, u: 1, f: () => {} })
+
+    // An any-typed property was taken for a function and left off the state (#394).
+    expectTypeOf(state).toHaveProperty('a')
+    expectTypeOf(state).toHaveProperty('o')
+    expectTypeOf(state).toHaveProperty('u')
+    expectTypeOf(state).not.toHaveProperty('f')
+    state.a.set(2)
+    expect(state.a.get()).toBe(2)
+
+    // An index signature of any keeps every key.
+    const record = hookstate<Record<string, any>>({ x: 1 })
+    expectTypeOf(record).toHaveProperty('x')
+    expect(record.x.get()).toBe(1)
+});

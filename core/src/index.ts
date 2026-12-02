@@ -240,10 +240,13 @@ export interface StateMethods<S, E> {
 /**
  * Returns an interface stripped of all keys that don't resolve to U, defaulting 
  * to a non-strict comparison of T[key] extends U. Setting B to true performs
- * a strict type comparison of T[key] extends U & U extends T[key]
+ * a strict type comparison of T[key] extends U & U extends T[key].
+ * Keys typed `any` are stripped too: `any` does not resolve to any type in particular.
  */
 export type InferKeysOfType<T, U, B = false> = {
-    [P in keyof T]: B extends true
+    // 0 extends 1 & T[P] holds only when T[P] is any
+    [P in keyof T]: 0 extends (1 & T[P]) ? never
+    : B extends true
     ? T[P] extends U
     ? (U extends T[P]
         ? P
