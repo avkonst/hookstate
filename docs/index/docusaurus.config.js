@@ -122,11 +122,6 @@ const config = {  title: 'Hookstate',
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
-        gtag: {
-          trackingID: 'UA-146415947-1',
-          // Optional fields.
-          anonymizeIP: true, // Should IPs be anonymized?
-        },
         sitemap: {
           changefreq: 'weekly',
           priority: 0.5,
