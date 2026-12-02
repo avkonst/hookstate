@@ -88,3 +88,5 @@ From the repository root directory:
 - `pnpm --filter @hookstate/todolist start` - run the demo application, after `pnpm build`
 
 A pull request that changes a published package adds a changeset with `pnpm changeset`. See [.changeset/README.md](.changeset/README.md) for how releases work.
+
+Turn on the repository's git hooks once per clone with `git config core.hooksPath .githooks`. Its pre-push hook refuses commits with a Claude `Co-authored-by` trailer.

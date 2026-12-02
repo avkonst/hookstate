@@ -1,0 +1,46 @@
+#!/bin/sh
+# Refuses a push that carries a commit with a Co-authored-by trailer naming
+# Claude or an Anthropic address. Commits here are their human author's.
+# Enable once per clone: git config core.hooksPath .githooks
+#
+# Git passes the remote's name as $1, and on stdin one line per ref:
+# <local ref> <local object id> <remote ref> <remote object id>.
+
+remote=$1
+refused=0
+
+# An object id of all zeros stands for "no commit", whatever its length.
+is_null() {
+    case $1 in
+        *[!0]*) return 1 ;;
+        *) return 0 ;;
+    esac
+}
+
+while read -r local_ref local_id remote_ref remote_id; do
+    # Deleting a ref pushes no commits.
+    is_null "$local_id" && continue
+
+    # The commits this ref adds: those after the remote's tip, or, for a new
+    # ref or a tip this clone has not fetched, those no remote branch has.
+    if ! is_null "$remote_id" && git cat-file -e "$remote_id^{commit}" 2>/dev/null; then
+        set -- "$remote_id..$local_id"
+    else
+        set -- "$local_id" --not "--remotes=$remote"
+    fi
+
+    offending=$(git log --format='%h %s%x09%(trailers:key=Co-authored-by,valueonly,separator=%x20)' "$@" |
+        awk -F '\t' 'tolower($2) ~ /claude|anthropic/ { print "  " $1 }')
+
+    if [ -n "$offending" ]; then
+        echo "pre-push: commits on $local_ref are co-authored by Claude:" >&2
+        echo "$offending" >&2
+        refused=1
+    fi
+done
+
+if [ "$refused" -ne 0 ]; then
+    echo "pre-push: push refused. Remove the Co-authored-by trailer from these commits" >&2
+    echo "(git commit --amend for the last one, git rebase for older ones) and push again." >&2
+    exit 1
+fi
