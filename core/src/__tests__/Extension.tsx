@@ -1,6 +1,7 @@
 import { useHookstate, hookstate, extend, InferStateValueType, ExtensionFactory, destroy } from '../';
 
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, render, act } from '@testing-library/react';
+import React from 'react';
 
 interface MyExtensionMethods {
     extensionMethod(): number,
@@ -408,4 +409,50 @@ test('extension: common flow callbacks global state', async () => {
     expect(result.current.get()[0].f1).toStrictEqual(1);
     expect(messages).toEqual([])
     messages.splice(0, messages.length);
+});
+
+// #381: in StrictMode, React renders a mounting component twice. React 18
+// drops the first render's hooks, so the store it created and initialized was
+// never destroyed; React 19, which these tests run on, keeps them.
+test('extension: every onInit has an onDestroy in StrictMode', async () => {
+    let live = 0
+    const counted = () => ({
+        onInit: () => { live += 1 },
+        onDestroy: () => { live -= 1 },
+    })
+    const Component = () => {
+        const state = useHookstate(2, counted)
+        return <>{state.get()}</>
+    }
+    for (let i = 0; i < 3; i += 1) {
+        const { unmount } = render(<React.StrictMode><Component /></React.StrictMode>)
+        expect(live).toStrictEqual(1)
+        unmount()
+        expect(live).toStrictEqual(0)
+    }
+});
+
+test('extension: every onInit has an onDestroy in StrictMode, when a parent toggles the component', async () => {
+    let live = 0
+    const counted = () => ({
+        onInit: () => { live += 1 },
+        onDestroy: () => { live -= 1 },
+    })
+    const Component = () => {
+        const state = useHookstate(2, counted)
+        return <>{state.get()}</>
+    }
+    let toggle: () => void = () => {}
+    const App = () => {
+        const shown = useHookstate(false)
+        toggle = () => shown.set(s => !s)
+        return <>{shown.get() ? <Component /> : null}</>
+    }
+    render(<React.StrictMode><App /></React.StrictMode>)
+    for (let i = 0; i < 3; i += 1) {
+        act(() => toggle())
+        expect(live).toStrictEqual(1)
+        act(() => toggle())
+        expect(live).toStrictEqual(0)
+    }
 });
