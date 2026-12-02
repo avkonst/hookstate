@@ -86,3 +86,30 @@ test('validation: ', async () => {
     expect(renderTimes).toStrictEqual(1);
     expect(result.current.valid()).toStrictEqual(true);
 });
+
+test('validation: rules receive the path of the value they validate', async () => {
+    const { result } = renderHook(() => {
+        const state = useHookstate({ b: [1, 2] }, validation())
+        // a rule for an array element applies to every element
+        state.b[0].validate((v, path) => v > 0 && path.length === 2, "b.* should be positive")
+        return state
+    })
+    const paths: string[] = []
+    result.current.b[0].validate((v, path) => { paths.push(path.join('.')); return true }, "records paths")
+    expect(result.current.valid()).toStrictEqual(true)
+    expect(paths).toEqual(['b.0', 'b.1'])
+});
+
+test('validation: resetValidations removes the rules of every path, the root included', async () => {
+    const { result } = renderHook(() => {
+        const state = useHookstate({ a: 0, b: [0] }, validation())
+        state.validate(v => v.a > 0, "a should be positive")
+        state.b[0].validate(v => v > 0, "b.* should be positive")
+        return state
+    })
+    expect(result.current.errors().map(e => e.message))
+        .toEqual(["a should be positive", "b.* should be positive"])
+
+    result.current.resetValidations()
+    expect(result.current.valid()).toStrictEqual(true)
+});

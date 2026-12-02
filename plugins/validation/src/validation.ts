@@ -10,8 +10,17 @@ export interface ValidationError {
 }
 
 export interface Validation {
+    /**
+     * Removes the validation rules of the whole state. Components add theirs
+     * again when they next render and call `validate`.
+     */
     resetValidations(): void
-    validate<S extends InferStateValueType<this>>(rule: (value: S) => boolean,
+    /**
+     * Adds a rule for the value at this state's path. A rule for an array
+     * element applies to every element; `path` is the path of the value
+     * that the rule checks.
+     */
+    validate<S extends InferStateValueType<this>>(rule: (value: S, path: Path) => boolean,
         message: string | ((value: S) => string),
         severity?: ValidationSeverity): void,
 
@@ -154,7 +163,9 @@ export function validation<S, E>(): ExtensionFactory<S, E, Validation> {
 
             return {
                 resetValidations: (_) => () => {
-                    Object.keys(storeRules).forEach(key => delete storeRules[key])
+                    // Reflect.ownKeys includes the symbol key under which
+                    // the rules of the root are stored.
+                    Reflect.ownKeys(storeRules).forEach(key => delete storeRules[key])
                 },
                 validate: (state) => (r, m, s) => addRule(state.path, {
                     rule: r,

@@ -51,7 +51,9 @@ function NodeListEditor(props: { nodes: State<Node[] | undefined> }) {
     
     return <div style={{ paddingLeft: 20 }}>
         {state.ornull && state.ornull.map((nodeState: State<Node>, i) =>
-            <div key={nodeState.name.value}>
+            // Keyed by position: names are edited in place, and a key that
+            // changed with the name would remount the input on every keystroke.
+            <div key={i}>
                 <NodeNameEditor nameState={nodeState.name} />
                 <NodeListEditor nodes={nodeState.children} />
             </div>
