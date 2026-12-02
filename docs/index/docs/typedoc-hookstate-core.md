@@ -7,7 +7,7 @@ title: API @hookstate/core
 
 ### Configuration
 
-Defined in: [index.ts:2066](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2066)
+Defined in: [index.ts:2078](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2078)
 
 A type of an argument of the configure function
 
@@ -17,7 +17,7 @@ A type of an argument of the configure function
 
 > **interceptDependencyListsMode**: `"always"` \| `"development"` \| `"never"`
 
-Defined in: [index.ts:2080](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2080)
+Defined in: [index.ts:2092](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2092)
 
 By default Hookstate intercepts calls to useEffect, useMemo and
 other functions where a dependency lists are used as arguments.
@@ -35,7 +35,7 @@ for example useEffect by useHookstateEffect
 
 > **isDevelopmentMode**: `boolean`
 
-Defined in: [index.ts:2087](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2087)
+Defined in: [index.ts:2099](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2099)
 
 Defines is Hookstate is running in a development mode.
 Development mode enables additional checking and HMR support.
@@ -46,7 +46,7 @@ It might not work in all environments and so expected to be provided by an appli
 
 > **promiseDetector**: (`p`) => `boolean`
 
-Defined in: [index.ts:2093](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2093)
+Defined in: [index.ts:2105](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2105)
 
 A callback which allows Hookstate to detect if a provided variable is a promise or not.
 This allows to enable Hookstate working in Angular environment when Promises are wrapped by zone.js,
@@ -747,7 +747,7 @@ from an object calling [State.set](#set) or [State.merge](#merge).
 
 > **configure**(`config`): `void`
 
-Defined in: [index.ts:2110](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2110)
+Defined in: [index.ts:2122](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2122)
 
 Configures Hookstate behavior globally. This is for special cases only, when default
 heuristics fail to work in a specific environment.
@@ -907,7 +907,7 @@ use the returned result in the component's logic.
 
 > **hookstateMemo**\<`T`\>(`Component`, `propsAreEqual?`): `MemoExoticComponent`\<`T`\>
 
-Defined in: [index.ts:2229](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2229)
+Defined in: [index.ts:2241](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2241)
 
 #### Type Parameters
 
@@ -1251,7 +1251,7 @@ or in effects) or it's children.
 
 > **useHookstateCallback**\<`T`\>(`callback`, `deps`): `T`
 
-Defined in: [index.ts:2216](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2216)
+Defined in: [index.ts:2228](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2228)
 
 #### Type Parameters
 
@@ -1276,7 +1276,7 @@ Defined in: [index.ts:2216](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateEffect**(`effect`, `deps?`): `void`
 
-Defined in: [index.ts:2166](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2166)
+Defined in: [index.ts:2178](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2178)
 
 #### Parameters
 
@@ -1295,7 +1295,7 @@ Defined in: [index.ts:2166](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateImperativeHandle**\<`T`, `R`\>(`ref`, `init`, `deps?`): `void`
 
-Defined in: [index.ts:2196](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2196)
+Defined in: [index.ts:2208](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2208)
 
 #### Type Parameters
 
@@ -1322,7 +1322,7 @@ Defined in: [index.ts:2196](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateInsertionEffect**(`effect`, `deps?`): `void`
 
-Defined in: [index.ts:2186](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2186)
+Defined in: [index.ts:2198](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2198)
 
 #### Parameters
 
@@ -1341,7 +1341,7 @@ Defined in: [index.ts:2186](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateLayoutEffect**(`effect`, `deps?`): `void`
 
-Defined in: [index.ts:2176](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2176)
+Defined in: [index.ts:2188](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2188)
 
 #### Parameters
 
@@ -1360,7 +1360,7 @@ Defined in: [index.ts:2176](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateMemo**\<`T`\>(`factory`, `deps`): `T`
 
-Defined in: [index.ts:2206](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2206)
+Defined in: [index.ts:2218](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2218)
 
 #### Type Parameters
 

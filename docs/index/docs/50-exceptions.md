@@ -201,12 +201,7 @@ Hookstate handles correctly the cases when you call methods of instances of othe
 
 ## HOOKSTATE-111
 
-Happens when a state is attempted to be reinitialized on rerender with another store source.
-This is likely a mistake in a parent calling component where a new property value is passed to a child,
-and this property value refers to a different Hookstate State then in the previous renders.
-
-This issue may also happen under Nextjs and Vite hot module reload (HMR), but it does not happen with react-scripts HMR.
-We will look in the future how to support HMR with Vite / Nextjs ([see more](https://github.com/avkonst/hookstate/issues/364)).
+Deprecated in Hookstate 4.0.2. Earlier versions raised it when a component was passed a different state on rerender, for example after hot module replacement created a global state again. Now, the component switches to the new state ([see more](global-state#global-state-and-hot-module-replacement)).
 
 ## HOOKSTATE-120
 
