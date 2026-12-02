@@ -1,5 +1,15 @@
 # @hookstate/core
 
+## 4.3.0
+
+### Minor Changes
+
+- 4604132: Setting or merging a value that holds a value read from a state, such as `state.set({ ...state.value, x: 1 })` on a state with nested objects, throws HOOKSTATE-102 with the nested path. Before, the value was stored, and the next read of the state overflowed the call stack (#384). The properties of the new value are always checked; in development mode, so are the plain objects and arrays nested in it at any depth. To change one property, use `state.set(p => ({ ...p, x: 1 }))`, `merge`, or the nested state.
+
+### Patch Changes
+
+- 24ecfc8: `State` keeps properties typed `any` as nested states. They were taken for functions and left off, so reading a property typed `any`, or any key of a `Record<string, any>`, failed to type check (#394).
+
 ## 4.2.1
 
 ### Patch Changes
