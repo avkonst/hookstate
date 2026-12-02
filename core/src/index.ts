@@ -643,7 +643,10 @@ export function useHookstate<S, E extends {} = {}>(
             if (value.store !== parentMethods.store || !('source' in value)) {
                 value.state.onUnmount()
                 value.parentMethods.unsubscribe(value.state);
-                value = initializer()
+                // Switch the object React holds, so the following renders
+                // keep the new state, instead of creating another one each
+                // time and leaving it subscribed.
+                Object.assign(value, initializer())
             }
 
             // TODO move to a class hide props on prototype level
@@ -666,18 +669,21 @@ export function useHookstate<S, E extends {} = {}>(
             // need to subscribe in sync mode, because
             // safari delays calling the effect giving priority to timeouts and network events,
             // which can cause the state update
-            parentMethods.subscribe(value.state); // no-op if already subscribed
+            const scopedState = value.state;
+            parentMethods.subscribe(scopedState); // no-op if already subscribed
             useIsomorphicLayoutEffect(() => {
                 // warning: in strict mode, effect is called twice
                 // so need to restore subscription and reconstruct the extension
                 // after the first effect unmount callback
-                value.state.onMount() // no-op if already mounted
-                parentMethods.subscribe(value.state); // no-op if already subscribed
+                scopedState.onMount() // no-op if already mounted
+                parentMethods.subscribe(scopedState); // no-op if already subscribed
                 return () => {
-                    value.state.onUnmount()
-                    parentMethods.unsubscribe(value.state);
+                    scopedState.onUnmount()
+                    parentMethods.unsubscribe(scopedState);
                 }
-            }, []);
+                // A new state or parent is a new subscription, which the
+                // cleanup of this effect, not of the first one, undoes.
+            }, [scopedState, parentMethods]);
 
             let state = value.state.self();
             // expose property in development tools
@@ -712,7 +718,10 @@ export function useHookstate<S, E extends {} = {}>(
             if (value.store !== parentMethods.store || !('source' in value)) {
                 value.state.onUnmount()
                 value.store.unsubscribe(value.state);
-                value = initializer()
+                // Switch the object React holds, so the following renders
+                // keep the new state, instead of creating another one each
+                // time and leaving it subscribed.
+                Object.assign(value, initializer())
             }
 
             // hide props from development tools
@@ -733,18 +742,22 @@ export function useHookstate<S, E extends {} = {}>(
             // need to subscribe in sync mode, because
             // safari delays calling the effect giving priority to timeouts and network events,
             // which can cause the state update
-            value.store.subscribe(value.state); // no-op if already subscribed
+            const globalStore = value.store;
+            const globalState = value.state;
+            globalStore.subscribe(globalState); // no-op if already subscribed
             useIsomorphicLayoutEffect(() => {
                 // warning: in strict mode, effect is called twice
                 // so need to restore subscription and reconstruct the extension
                 // after the first effect unmount callback
-                value.state.onMount() // no-op if already mounted
-                value.store.subscribe(value.state); // no-op if already subscribed
+                globalState.onMount() // no-op if already mounted
+                globalStore.subscribe(globalState); // no-op if already subscribed
                 return () => {
-                    value.state.onUnmount()
-                    value.store.unsubscribe(value.state);
+                    globalState.onUnmount()
+                    globalStore.unsubscribe(globalState);
                 }
-            }, []);
+                // A switch to another global state is a new subscription, which
+                // the cleanup of this effect, not of the first one, undoes.
+            }, [globalState]);
 
             let state: State<StateValueAtPath, E> = value.state.self();
             for (let ind = 0; ind < parentMethods.path.length; ind += 1) {
