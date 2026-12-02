@@ -1,5 +1,13 @@
 # @hookstate/core
 
+## 4.3.2
+
+### Patch Changes
+
+- f503d34: A state holding an instance of a class, rather than a plain object, renders only the components that used the changed property. Reaching a property's state, `state.a`, marked the whole instance used, so any change rendered every component that reached into it (#371). Reading the instance itself, `state.get()`, still uses it entirely.
+- 30906a8: The callbacks of `Extension` are declared as methods, so an extension with methods of its own can be passed where any extension is accepted (`ExtensionFactory<S, I, StateExtensionUnknown>`), also with TypeScript's `strictFunctionTypes`.
+- df90c30: `state.nested(key)` with a symbol key throws HOOKSTATE-112, and TypeScript rejects it, as it does a symbol-keyed property of a state. It returned a state of the symbol's description as a string key, which held nothing (#374). Symbol keys stay on the value: `state.get({ noproxy: true })[key]`.
+
 ## 4.3.1
 
 ### Patch Changes
