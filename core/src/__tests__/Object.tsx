@@ -1,6 +1,6 @@
 import { useHookstate, hookstate, none, isHookstateValue, isHookstate } from '../';
 
-import { renderHook, act } from '@testing-library/react-hooks';
+import { renderHook, act } from '@testing-library/react';
 
 test('object: should rerender used', async () => {
     let renderTimes = 0
@@ -207,18 +207,18 @@ test('object: should not rerender used symbol properties', async () => {
 
     expect(TestSymbol in result.current.get()).toEqual(false)
     expect(TestSymbol in result.current).toEqual(false)
-    expect(result.current.get()[TestSymbol]).toEqual(undefined)
-    expect(result.current[TestSymbol]).toEqual(undefined)
+    expect((result.current.get() as any)[TestSymbol]).toEqual(undefined)
+    expect((result.current as any)[TestSymbol]).toEqual(undefined)
 
     expect(() => { (result.current.get() as any).field1 = 100 })
-        .toThrow('Error: HOOKSTATE-202 [path: /]. See https://hookstate.js.org/docs/exceptions#hookstate-202')
+        .toThrow('Error: HOOKSTATE-202 [path: /]. See https://hookstate.js.org/docs/exceptions#hookstate-202');
 
-    result.current.get()[TestSymbol] = 100
+    (result.current.get() as any)[TestSymbol] = 100
 
     expect(renderTimes).toStrictEqual(1);
     expect(TestSymbol in result.current.get()).toEqual(false)
     expect(TestSymbol in result.current).toEqual(false)
-    expect(result.current.get()[TestSymbol]).toEqual(100);
+    expect((result.current.get() as any)[TestSymbol]).toEqual(100);
     expect(Object.keys(result.current)).toEqual(['field1', 'field2']);
     expect(Object.keys(result.current.get())).toEqual(['field1', 'field2']);
     expect(result.current.get().field1).toEqual(0);
@@ -287,7 +287,7 @@ test('object: should rerender unused when new element', async () => {
 
     act(() => {
         // tslint:disable-next-line: no-string-literal
-        result.current['field3'].set(1);
+        (result.current as any)['field3'].set(1);
     });
     expect(renderTimes).toStrictEqual(2);
     expect(result.current.get()).toEqual({
@@ -300,7 +300,7 @@ test('object: should rerender unused when new element', async () => {
     expect(result.current.get().field1).toStrictEqual(0);
     expect(result.current.get().field2).toStrictEqual('str');
     // tslint:disable-next-line: no-string-literal
-    expect(result.current.get()['field3']).toStrictEqual(1);
+    expect((result.current.get() as any)['field3']).toStrictEqual(1);
 });
 
 test('object: should not rerender unused property', async () => {

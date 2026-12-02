@@ -9,9 +9,10 @@ Frequent state updates demo. 10K cells table updating 1 cell every millisecond(*
 From the repository root directory:
 
 - `pnpm install`
-- `pnpm nx start strictmode` - slow performance demo, for debugging only
-- `pnpm nx build strictmode` - build in release mode
-- `pnpm nx serve strictmode` - open in browser and see it running
+- `pnpm --filter "@hookstate/strictmode^..." run build` - build the packages it uses, once
+- `pnpm --filter @hookstate/strictmode start` - slow performance demo, for debugging only
+- `pnpm --filter @hookstate/strictmode build` - build in release mode
+- `pnpm --filter @hookstate/strictmode preview` - open the release build in a browser and see it running
 
 ## Screenshot
 

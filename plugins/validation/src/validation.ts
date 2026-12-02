@@ -31,7 +31,7 @@ export interface Validation {
 export function validation<S, E>(): ExtensionFactory<S, E, Validation> {
     return () => ({
         onCreate: () => {
-            const storeRules = {};
+            const storeRules: Record<PropertyKey, any> = {};
 
             const hidden = Symbol('hidden');
             const emptyErrors: ValidationError[] = []

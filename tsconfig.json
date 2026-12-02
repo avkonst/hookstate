@@ -1,0 +1,15 @@
+// Type checks every library package and its tests against the sources of
+// the others, so no build is needed first. `pnpm typecheck` runs it; editors
+// pick it up too. The declaration build is tsconfig.build.json.
+{
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "types": ["node", "vitest/globals"],
+        "paths": {
+            "@hookstate/core": ["./core/src/index.ts"],
+            "@hookstate/*": ["./plugins/*/src/index.ts"]
+        }
+    },
+    "include": ["core/src", "plugins/*/src", "vitest.config.mts"]
+}

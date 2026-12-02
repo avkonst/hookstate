@@ -24,16 +24,16 @@ export function logged<S, E>(options?: {
             }),
             onInit: (state, extensionMethods) => {
                 if (options?.identifier === undefined) {
-                    if (extensionMethods['identifier'] === undefined) {
+                    if ((extensionMethods as Record<string, any>)['identifier'] === undefined) {
                         identifier = 'untitled'
                     } else {
-                        identifier = extensionMethods['identifier'](state)
+                        identifier = (extensionMethods as Record<string, any>)['identifier'](state)
                     }
                 } else {
                     identifier = options.identifier
                 }
-                if (extensionMethods['serialize'] !== undefined) {
-                    serializer = extensionMethods['serialize']
+                if ((extensionMethods as Record<string, any>)['serialize'] !== undefined) {
+                    serializer = (extensionMethods as Record<string, any>)['serialize']
                 } else {
                     serializer = (s) => (opts) => JSON.stringify(s.get({ noproxy: true, stealth: opts?.stealth }))
                 }

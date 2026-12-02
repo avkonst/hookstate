@@ -1,11 +1,12 @@
 # Website
 
-This website is built using [Docusaurus 2](https://v2.docusaurus.io/), a modern static website generator.
+This website is built using [Docusaurus 3](https://docusaurus.io/), a modern static website generator.
 
 ## Workflow
 
 From the repository root directory:
 
 - `pnpm install`
-- `pnpm nx build docs`
-- `pnpm nx start docs`
+- `pnpm docs:start` - build the packages the site uses and run it locally
+- `pnpm docs:build` - build the site into `build/`
+- `pnpm docs:api` - regenerate the API reference page, `docs/typedoc-hookstate-core.md`, from the core package's source

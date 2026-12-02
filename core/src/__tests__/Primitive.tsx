@@ -1,6 +1,6 @@
 import { useHookstate, hookstate, State } from '../';
 
-import { renderHook, act } from '@testing-library/react-hooks';
+import { renderHook, act } from '@testing-library/react';
 import React from 'react';
 
 test('primitive: should rerender used', async () => {
@@ -195,8 +195,8 @@ test('primitive: should not rerender unused', async () => {
     });
     expect(renderTimes).toStrictEqual(1);
     expect(result.current.get()).toStrictEqual(1);
-    expect(result.current['non-existing']).toBeUndefined();
-    expect(result.current[0]).toBeUndefined();
+    expect((result.current as any)['non-existing']).toBeUndefined();
+    expect((result.current as any)[0]).toBeUndefined();
 });
 
 test('primitive: global state', async () => {
@@ -283,11 +283,12 @@ test('primitive: state value should be the latest', async () => {
     const { result } = renderHook(() => {
         renderTimes += 1;
         const r = useHookstate(0)
+        // The effect runs inside renderHook's act. React 19 defers the rerender
+        // queued by an act nested in an effect until a later act, as it does
+        // for useState, so the updates are not wrapped in another act.
         React.useEffect(() => {
-            act(() => {
-                r.set(r.get() + 1) // 0 + 1
-                r.set(r.get() + 1) // 1 + 1
-            })
+            r.set(r.get() + 1) // 0 + 1
+            r.set(r.get() + 1) // 1 + 1
         }, [])
         return r
     });

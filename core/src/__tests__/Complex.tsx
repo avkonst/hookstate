@@ -1,6 +1,6 @@
 import { useHookstate, hookstate, none } from '../';
 
-import { renderHook, act } from '@testing-library/react-hooks';
+import { renderHook, act } from '@testing-library/react';
 
 test('complex: should rerender used', async () => {
     let renderTimes = 0
@@ -77,7 +77,7 @@ test('complex: should rerender unused when new element', async () => {
 
     act(() => {
         // tslint:disable-next-line: no-string-literal
-        result.current[0]['field3'].set(1);
+        (result.current[0] as any)['field3'].set(1);
     });
     expect(renderTimes).toStrictEqual(2);
     expect(result.current[0].get()).toEqual({
@@ -90,7 +90,7 @@ test('complex: should rerender unused when new element', async () => {
     expect(result.current[0].get().field1).toStrictEqual(0);
     expect(result.current[0].get().field2).toStrictEqual('str');
     // tslint:disable-next-line: no-string-literal
-    expect(result.current[0].get()['field3']).toStrictEqual(1);
+    expect((result.current[0].get() as any)['field3']).toStrictEqual(1);
 });
 
 test('complex: should not rerender unused property', async () => {

@@ -107,7 +107,7 @@ function subscribeBroadcastChannel<T>(
     onMessage: (m: T) => void,
     onLeader: () => void): BroadcastChannelHandle<T> {
     const channel = new BroadcastChannel<T>(topic);
-    channel.onmessage = (m) => onMessage(m);
+    channel.onmessage = (m: T) => onMessage(m);
 
     SystemLeaderSubscription.subscribe(onLeader)
 
@@ -213,10 +213,10 @@ export function broadcasted<S, E>(options?: {
                 if (options?.topic) {
                     topicId = options.topic
                 } else {
-                    if (extensionMethods['identifier'] === undefined) {
+                    if ((extensionMethods as Record<string, any>)['identifier'] === undefined) {
                         throw Error('State is missing Identifiable extension')
                     }
-                    topicId = extensionMethods['identifier']?.(state);
+                    topicId = (extensionMethods as Record<string, any>)['identifier']?.(state);
                 }
 
                 function requestValue() {

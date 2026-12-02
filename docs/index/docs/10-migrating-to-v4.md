@@ -35,7 +35,7 @@ createState, createHookstate | hookstate | Global state creation function has ch
 useState | useHookstate | State subscription function has changed its name and signature. This function name also works with React development tools
 State.destroy | destroy | Destruction of a global state is done by a Hookstate module destroy function, but not a method.  
 Downgraded | `State.get({ noproxy: true })` | Downgraded plugin is gone. There is now the explicit interface to get the original object without it being wrapped in a proxy.
-Untracked | `State.get({ silent: true }) | Untracked plugin has been replaced by type safe more explicit interface. 
+Untracked | `State.get({ silent: true })` | Untracked plugin has been replaced by type safe more explicit interface. 
 State.attach | hookstate, useHookstate, extend | Attach method is replaced by the extension argument of `hookstate` and `useHookstate` functions + `extend` function allows to combine multiple extensions.
 State.value/get writable | State.value/get is immutable | Hookstate-4 prevents the state value being modified directly by the Typescript "deep readonly" typing.
 Misleading State source switchover possible | State switchover is an error | Hookstate-4 throws an error when useHookstate receives a value, which requires to hook into a different data source on rerender. 

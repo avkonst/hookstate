@@ -1,5 +1,6 @@
-const lightCodeTheme = require('prism-react-renderer/themes/github');
-const darkCodeTheme = require('prism-react-renderer/themes/dracula');
+const { themes } = require('prism-react-renderer');
+const lightCodeTheme = themes.github;
+const darkCodeTheme = themes.dracula;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {  title: 'Hookstate',
@@ -8,6 +9,10 @@ const config = {  title: 'Hookstate',
   baseUrl: '/',
   favicon: 'img/favicon-32.png',
   projectName: 'avkonst/hookstate', // Usually your repo name.
+  // Many pages link into the generated API page by anchor; a regenerated page
+  // that drops one should fail the build.
+  onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
   themeConfig:
   /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
@@ -118,11 +123,6 @@ const config = {  title: 'Hookstate',
           customCss: require.resolve('./src/css/custom.css'),
         },
         gtag: {
-          trackingID: 'UA-146415947-1',
-          // Optional fields.
-          anonymizeIP: true, // Should IPs be anonymized?
-        },
-        googleAnalytics: {
           trackingID: 'UA-146415947-1',
           // Optional fields.
           anonymizeIP: true, // Should IPs be anonymized?

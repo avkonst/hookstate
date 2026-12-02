@@ -1,9 +1,11 @@
+// Builds the app as a library for the documentation site, which embeds it.
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
-    "outDir": "./build",
+    "rootDir": "src",
+    "outDir": "build",
     "declaration": true,
-    "declarationMap": true,
+    "declarationMap": true
   }
 }

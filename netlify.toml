@@ -1,7 +1,8 @@
+# Netlify installs the pnpm version that package.json's packageManager field
+# names. Node 24 still bundles Corepack, which Netlify has used for that; Node
+# 26 does not, and pnpm 12 installs have failed on it there.
 [build.environment]
-    NODE_VERSION = "16"
-    NPM_FLAGS = "--version" # prevent Netlify npm install
+    NODE_VERSION = "24"
 [build]
     publish = "docs/index/build"
-    command = "pnpm nx build:docs core && pnpm nx build docs && pnpm nx build todolist"
-#   ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF docs package.json pnpm-lock.yaml netlify.toml"
+    command = "pnpm docs:build"

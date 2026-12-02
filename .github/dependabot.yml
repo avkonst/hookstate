@@ -1,0 +1,22 @@
+# Third-party actions are pinned to commit SHAs, with the release in a
+# comment. Dependabot bumps the SHA and the comment together.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+  # One monthly pull request for the workspace's npm dependencies. With
+  # increase-if-necessary, a version that the ^ range already allows only
+  # moves the lockfile.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]
+    versioning-strategy: increase-if-necessary

@@ -28,11 +28,8 @@
   <a href="./LICENSE">
     <img src="https://badgen.net/github/license/avkonst/hookstate?color=green" />
   </a>
-  <a href="https://travis-ci.com/avkonst/hookstate">
-    <img src="https://travis-ci.com/avkonst/hookstate.svg?branch=master" />
-  </a>
-  <a href="https://codecov.io/gh/avkonst/hookstate">
-    <img src="https://codecov.io/gh/avkonst/hookstate/branch/master/graph/badge.svg" />
+  <a href="https://github.com/avkonst/hookstate/actions/workflows/ci.yml">
+    <img src="https://github.com/avkonst/hookstate/actions/workflows/ci.yml/badge.svg?branch=master" />
   </a>
   <a href="https://www.npmjs.com/package/@hookstate/core">
     <img src="https://img.shields.io/npm/v/@hookstate/core.svg?maxAge=300&label=version&colorB=007ec6" />
@@ -76,13 +73,18 @@ Hookstate is a modern alternative to Redux, Mobx, Recoil, etc. It is simple to l
 
 ## Hookstate developers workflow
 
-This is the mono repository, which combine the Hookstate core package, extensions, docs and demo applications. `pnpm` is used as node_modules manager and `nx` as a scripts launcher. Each package defines its own rules how to build, test, etc.
+This is the mono repository, which combines the Hookstate core package, extensions, docs and demo applications in one pnpm workspace.
+
+It needs Node.js and the pnpm version that `package.json` names in `packageManager`. With Nix, `flake.nix` provides both: run `nix develop`, or `direnv allow` once to load them whenever you enter the directory.
 
 From the repository root directory:
 
-- `npm install -g pnpm` - install pnpm tool
 - `pnpm install` - install node_modules for all packages
+- `pnpm test` - run the tests of the core package and the extensions (`pnpm test:watch` reruns them on changes)
+- `pnpm typecheck` - type check the packages and their tests
+- `pnpm build` - build the core package and the extensions
+- `pnpm docs:start` - run the documentation site locally
+- `pnpm docs:build` - build the documentation site, including the API reference generated from the core package
+- `pnpm --filter @hookstate/todolist start` - run the demo application, after `pnpm build`
 
-- `pnpm nx <script> <package>` - run script for a package as well as build dependencies if required, for example:
-  - `pnpm nx build core` - run `build` script for `core` package
-  - `pnpm nx start todolist` - run `start` script for `todolist` package as well as build for all dependencies
+A pull request that changes a published package adds a changeset with `pnpm changeset`. See [.changeset/README.md](.changeset/README.md) for how releases work.

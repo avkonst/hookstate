@@ -52,7 +52,7 @@ export function subscribable<S, E>(): ExtensionFactory<S, E, Subscribable> {
                 return true
             }
             function getValueAtPath(path: Path) {
-                let result = stateAtRoot.value
+                let result: any = stateAtRoot.value
                 for (let p of path) {
                     if (result === undefined || result == null) {
                         return none

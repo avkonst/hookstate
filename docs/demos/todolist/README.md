@@ -14,6 +14,5 @@ We advise you to look through the shorter samples online, if you discovered the 
 From the repository root directory:
 
 - `pnpm install`
-- `pnpm nx build todolist`
-- `pnpm nx start todolist`
-- `pnpm nx test todolist`
+- `pnpm --filter "@hookstate/todolist^..." run build` - build the packages it uses, once
+- `pnpm --filter @hookstate/todolist start` - run it with a development server

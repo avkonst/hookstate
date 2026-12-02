@@ -5,8 +5,8 @@
         "name": "Test Core",
         "request": "launch",
         "runtimeArgs": [
-          "nx",
-          "test",
+          "vitest",
+          "run",
           "core"
         ],
         "runtimeExecutable": "pnpm",

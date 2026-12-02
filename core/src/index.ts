@@ -1,13 +1,19 @@
 import React from 'react';
 import { shallowEqual } from './is-shallow-equal';
 
+// The type of values indexed by keys their static types do not declare: the
+// symbols Hookstate attaches to values and functions, and the keys of proxied
+// state values. TypeScript 5.5 removed suppressImplicitAnyIndexErrors, which
+// typed such reads as `any` before.
+type AnyRecord = Record<PropertyKey, any>;
+
 ///
 /// EXPORTED SYMBOLS (LIBRARY INTERFACE)
 ///
 
 /**
  * 'JSON path' from root of a state object to a nested property.
- * Return type of [StateMethod.path](#readonly-path).
+ * Return type of [StateMethod.path](#path).
  *
  * For example, an object `{ a: [{ b: 1 }, { 1000: 'value' }, '3rd'] }`,
  * has got the following paths pointing to existing properties:
@@ -25,14 +31,14 @@ export type Path = ReadonlyArray<string | number>;
 /**
  * Type of an argument of [State.set](#set).
  * 
- * @typeparam S Type of a value of a state
+ * @typeParam S Type of a value of a state
  */
 export type SetStateAction<S> = (S | Immutable<S> | Promise<S | Immutable<S>>) | ((prevState: S) => (S | Immutable<S> | Promise<S | Immutable<S>>));
 
 /**
  * Type of an argument of [State.merge](#merge).
  * 
- * @typeparam S Type of a value of a state
+ * @typeParam S Type of a value of a state
  */
 export type SetPartialStateAction<S> =
     S extends ReadonlyArray<(infer U)> ?
@@ -41,9 +47,9 @@ export type SetPartialStateAction<S> =
     S | Immutable<S> | ((prevState: S) => (S | Immutable<S>));
 
 /**
- * Type of an argument of [hookstate](#hookstate) and [useHookstate](#useHookstate).
+ * Type of an argument of [hookstate](#hookstate) and [useHookstate](#usehookstate).
  * 
- * @typeparam S Type of a value of a state
+ * @typeParam S Type of a value of a state
  */
 export type SetInitialStateAction<S> = S | Promise<S> | (() => S | Promise<S>)
 
@@ -56,9 +62,9 @@ export type SetInitialStateAction<S> = S | Promise<S> | (() => S | Promise<S>)
 export const none = Symbol('none') as StateValueAtPath;
 
 /**
- * Return type of [State.keys](#readonly-keys).
+ * Return type of [State.keys](#keys).
  * 
- * @typeparam S Type of a value of a state
+ * @typeParam S Type of a value of a state
  */
 export type InferStateKeysType<S> =
     S extends ReadonlyArray<infer _> ? ReadonlyArray<number> :
@@ -69,7 +75,7 @@ export type InferStateKeysType<S> =
 /**
  * Return type of [State.ornull](#ornull).
  * 
- * @typeparam S Type of a value of a state
+ * @typeParam S Type of a value of a state
  */
 export type InferStateOrnullType<S, E> =
     S extends undefined ? undefined :
@@ -92,7 +98,7 @@ export type ImmutableObject<T> = { readonly [K in keyof T]: Immutable<T[K]> };
 /**
  * An interface to manage a state in Hookstate.
  * 
- * @typeparam S Type of a value of a state
+ * @typeParam S Type of a value of a state
  */
 export interface StateMethods<S, E> {
     /**
@@ -121,7 +127,7 @@ export interface StateMethods<S, E> {
 
     /**
      * Unwraps and returns the underlying state value referred by
-     * [path](#readonly-path) of this state instance.
+     * [path](#path) of this state instance.
      *
      * It returns the same result as [State.get](#get) method.
      *
@@ -161,9 +167,9 @@ export interface StateMethods<S, E> {
 
     /**
      * Unwraps and returns the underlying state value referred by
-     * [path](#readonly-path) of this state instance.
+     * [path](#path) of this state instance.
      *
-     * It returns the same result as [State.value](#readonly-value) method.
+     * It returns the same result as [State.value](#value) method.
      * 
      * If the additional option `noproxy` is set, the method will return
      * the original data object without wrapping it by proxy.
@@ -187,7 +193,7 @@ export interface StateMethods<S, E> {
      *
      * @param newValue new value to set to a state.
      * It can be a value, a promise resolving to a value
-     * (only if [this.path](#readonly-path) is `[]`),
+     * (only if [this.path](#path) is `[]`),
      * or a function returning one of these.
      * The function receives the current state value as an argument.
      */
@@ -278,9 +284,9 @@ export type InferStateExtensionType<V> = InferReturnType<V> extends __State<(inf
 export type InferReturnType<V> = V extends (...args: any) => (infer R) ? InferReturnType<R> : V;
 
 /**
- * Type of a result of [hookstate](#hookstate) and [useHookstate](#useHookstate) functions
+ * Type of a result of [hookstate](#hookstate) and [useHookstate](#usehookstate) functions
  * 
- * @typeparam S Type of a value of a state
+ * @typeParam S Type of a value of a state
  * 
  * [Learn more about global states...](https://hookstate.js.org/docs/global-state)
  * [Learn more about local states...](https://hookstate.js.org/docs/local-state)
@@ -396,13 +402,13 @@ export function hookstate<S, E = {}>(
  * which asynchronously resolves to a value,
  * OR a function returning a value or a promise.
  *
- * @typeparam S Type of a value of the state
+ * @typeParam S Type of a value of the state
  *
  * @returns [State](#state) instance,
  * which can be used directly to get and set state value
  * outside of React components.
  * When you need to use the state in a functional `React` component,
- * pass the created state to [useHookstate](#useHookstate) function and
+ * pass the created state to [useHookstate](#usehookstate) function and
  * use the returned result in the component's logic.
  */
 export function hookstate<S, E extends {} = {}>(
@@ -423,7 +429,7 @@ export function hookstate<S, E extends {} = {}>(
  * A method to destroy a global state and resources allocated by the extensions
  */
 export function destroy<S, E>(state: __State<S, E>) {
-    (state[self] as StateMethodsImpl<S, E>).deactivate()
+    ((state as AnyRecord)[self] as StateMethodsImpl<S, E>).deactivate()
 }
 
 /**
@@ -520,7 +526,7 @@ export function extend<
 }
 
 /**
- * @warning Initializing a local state to a promise without using 
+ * **Warning:** Initializing a local state to a promise without using
  * an initializer callback function, which returns a Promise,
  * is almost always a mistake. So, it is blocked.
  * Use `useHookstate(() => your_promise)` instead of `useHookstate(your_promise)`.
@@ -536,7 +542,7 @@ export function useHookstate<S, E extends {} = {}>(
 /**
  * Enables a functional React component to use a state,
  * either created by [hookstate](#hookstate) (*global* state) or
- * derived from another call to [useHookstate](#useHookstate) (*scoped* state).
+ * derived from another call to [useHookstate](#usehookstate) (*scoped* state).
  *
  * The `useHookstate` forces a component to rerender every time, when:
  * - a segment/part of the state data is updated *AND only if*
@@ -565,7 +571,7 @@ export function useHookstate<S, E extends {} = {}>(
 ): State<S, E>;
 /**
  * This function enables a functional React component to use a state,
- * created per component by [useHookstate](#useHookstate) (*local* state).
+ * created per component by [useHookstate](#usehookstate) (*local* state).
  * In this case `useHookstate` behaves similarly to `React.useState`,
  * but the returned instance of [State](#state)
  * has got more features.
@@ -599,7 +605,7 @@ export function useHookstate<S, E extends {} = {}>(
     extension?: ExtensionFactory<S, {}, E>
 ): State<S, E> {
     const parentMethods = Object(source) === source ?
-        source[self] as StateMethodsImpl<S, E> | undefined :
+        (source as AnyRecord)[self] as StateMethodsImpl<S, E> | undefined :
         undefined;
     if (parentMethods) {
         if (parentMethods.isMounted) {
@@ -671,7 +677,7 @@ export function useHookstate<S, E extends {} = {}>(
 
             let state = value.state.self();
             // expose property in development tools
-            value['[hookstate(scoped)]'] = state; // TODO use label here, add core extension to label states
+            (value as AnyRecord)['[hookstate(scoped)]'] = state; // TODO use label here, add core extension to label states
             return state
         } else {
             // Global state mount or destroyed link
@@ -741,7 +747,7 @@ export function useHookstate<S, E extends {} = {}>(
                 state = state.nested(parentMethods.path[ind]);
             }
             // expose property in development tools
-            value['[hookstate(global)]'] = state; // TODO use label here, add core extension to label states
+            (value as AnyRecord)['[hookstate(global)]'] = state; // TODO use label here, add core extension to label states
             return state as State<S, E>;
         }
     } else {
@@ -810,7 +816,7 @@ export function useHookstate<S, E extends {} = {}>(
 
         let state = value.state.self();
         // expose property in development tools
-        value['[hookstate(local)]'] = state; // TODO use label here, add core extension to label states
+        (value as AnyRecord)['[hookstate(local)]'] = state; // TODO use label here, add core extension to label states
         return state
     }
 }
@@ -830,7 +836,7 @@ export function StateFragment<S, E extends {}>(
  *
  * [Learn more...](https://hookstate.js.org/docs/using-without-statehook)
  * 
- * @typeparam S Type of a value of a state
+ * @typeParam S Type of a value of a state
  */
 export function StateFragment<S, E extends {}>(
     props: {
@@ -845,7 +851,7 @@ export function StateFragment<S, E extends {}>(
  * 
  * [Learn more...](https://hookstate.js.org/docs/using-without-statehook)
  * 
- * @typeparam S Type of a value of a state
+ * @typeParam S Type of a value of a state
  */
 export function StateFragment<S, E extends {}>(
     props: {
@@ -874,7 +880,16 @@ export function StateFragment<S, E extends {}>(
  */
 export function suspend<S, E>(state: State<S, E>) {
     const p = state.promise;
-    return p && React.createElement(React.lazy(() => p as Promise<any>));
+    // React.lazy needs a promise of a module with a component. Once the
+    // state's promise settles, the component that called suspend rerenders
+    // without this element; a renderer that waits for it instead, such as
+    // server rendering, renders nothing in its place.
+    return p && React.createElement(React.lazy(() =>
+        (p as Promise<unknown>).then(() => ({ default: SuspendedNothing }))));
+}
+
+function SuspendedNothing() {
+    return null;
 }
 
 ///
@@ -970,8 +985,8 @@ class Store implements Subscribable {
                 this.edition,
                 false
             )
-        }
-        onSetUsedStoreStateMethods[IsUnmounted] = true
+        };
+        (onSetUsedStoreStateMethods as AnyRecord)[IsUnmounted] = true
 
         this._stateMethods = new StateMethodsImpl<StateValueAtRoot, {}>(
             this,
@@ -1346,7 +1361,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
         }
         this.store.preset(this.self() as unknown as State<StateValueAtPath, {}>, newValue)
 
-        if (Object(newValue) === newValue && newValue![SelfMethodsID]) {
+        if (Object(newValue) === newValue && (newValue as AnyRecord)[SelfMethodsID]) {
             // TODO check on read instead as it might escape as nested on set anyway
             throw new StateInvalidUsageError(this.path, ErrorId.SetStateToValueFromState)
         }
@@ -1399,7 +1414,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                     .sort((a, b) => a - b)
                     .forEach(i => {
                         const index = Number(i);
-                        const newPropValue = sourceValue[index]
+                        const newPropValue = (sourceValue as AnyRecord)[index]
                         if (newPropValue === none) {
                             ad.actions[index] = "D"
                             deletedIndexes.push(index)
@@ -1427,17 +1442,17 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
         } else if (Object(currentValue) === currentValue) {
             let ad: Required<SetActionDescriptor> = { path: this.path, actions: {} };
             Object.keys(sourceValue as StateValueAtPath).forEach(key => {
-                const newPropValue = sourceValue[key]
+                const newPropValue = (sourceValue as AnyRecord)[key]
                 if (newPropValue === none) {
                     ad.actions[key] = "D"
-                    delete currentValue[key]
+                    delete (currentValue as AnyRecord)[key]
                 } else {
-                    if (key in currentValue) {
+                    if (key in (currentValue as AnyRecord)) {
                         ad.actions[key] = "U"
                     } else {
                         ad.actions[key] = "I"
                     }
-                    currentValue[key] = newPropValue
+                    (currentValue as AnyRecord)[key] = newPropValue
                 }
             })
             if (Object.keys(ad.actions).length > 0) {
@@ -1491,15 +1506,15 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
     }
 
     get isMounted(): boolean {
-        return !this.onSetUsed[IsUnmounted]
+        return !(this.onSetUsed as AnyRecord)[IsUnmounted]
     }
 
     onMount() {
-        delete this.onSetUsed[IsUnmounted];
+        delete (this.onSetUsed as AnyRecord)[IsUnmounted];
     }
 
     onUnmount() {
-        this.onSetUsed[IsUnmounted] = true
+        (this.onSetUsed as AnyRecord)[IsUnmounted] = true
     }
 
     onSet(ad: SetActionDescriptor, actions: Set<() => void>): boolean {
@@ -1588,7 +1603,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
             return cachedChild;
         }
 
-        const valueSource = this.valueSource[key]
+        const valueSource = (this.valueSource as AnyRecord)[key]
         if (typeof valueSource === 'function') {
             // hitting a method of a custom type, should be no-op
             throw new StateInvalidUsageError(this.path, ErrorId.GetProperty_Function)
@@ -1630,14 +1645,14 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                     return (target as []).length;
                 }
                 if (key in Array.prototype) {
-                    return Array.prototype[key];
+                    return (Array.prototype as AnyRecord)[key];
                 }
                 if (key === SelfMethodsID) {
                     return this;
                 }
                 if (typeof key === 'symbol') {
                     // allow clients to associate hidden cache with state values
-                    return target[key];
+                    return (target as AnyRecord)[key];
                 }
                 const index = Number(key);
                 if (!Number.isInteger(index)) {
@@ -1648,7 +1663,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
             (target: object, key: PropertyKey, value: StateValueAtPath) => {
                 if (typeof key === 'symbol') {
                     // allow clients to associate hidden cache with state values
-                    target[key] = value;
+                    (target as AnyRecord)[key] = value;
                     return true;
                 }
                 throw new StateInvalidUsageError(this.path, ErrorId.SetProperty_Value)
@@ -1662,21 +1677,21 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
             () => currentValue,
             (target: object, key: PropertyKey) => {
                 if (key in Object.prototype) {
-                    return Object.prototype[key];
+                    return (Object.prototype as AnyRecord)[key];
                 }
                 if (key === SelfMethodsID) {
                     return this;
                 }
                 if (typeof key === 'symbol') {
                     // allow clients to associate hidden cache with state values
-                    return target[key];
+                    return (target as AnyRecord)[key];
                 }
                 return this.child(key).get();
             },
             (target: object, key: PropertyKey, value: StateValueAtPath) => {
                 if (typeof key === 'symbol') {
                     // allow clients to associate hidden cache with state values
-                    target[key] = value;
+                    (target as AnyRecord)[key] = value;
                     return true;
                 }
                 throw new StateInvalidUsageError(this.path, ErrorId.SetProperty_Value)
@@ -1711,7 +1726,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                     // We check for Object prototype functions
                     // even for primitive values, because primitive values still
                     // can have object methods.
-                    return Object.prototype[prop];
+                    return (Object.prototype as AnyRecord)[prop];
                 }
 
                 if (// if currentValue is primitive type
@@ -1733,7 +1748,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                         return currentValue.length;
                     }
                     if (prop in Array.prototype) {
-                        return Array.prototype[prop];
+                        return (Array.prototype as AnyRecord)[prop];
                     }
                     const index = Number(prop);
                     if (!Number.isInteger(index)) {
@@ -1771,7 +1786,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                     // check if extension method
                     let ext = this.store.extension
                     if (ext && key in ext) {
-                        return ext[key](this.self())
+                        return (ext as AnyRecord)[key](this.self())
                     }
                     // otherwise nested child
                     return nestedGetter(key)
@@ -1964,7 +1979,7 @@ function createStore<S, E>(initial: SetInitialStateAction<S>): Store {
     if (typeof initial === 'function') {
         initialValue = (initial as (() => S | Promise<S>))();
     }
-    if (Object(initialValue) === initialValue && initialValue[SelfMethodsID]) {
+    if (Object(initialValue) === initialValue && (initialValue as AnyRecord)[SelfMethodsID]) {
         throw new StateInvalidUsageError(RootPath, ErrorId.InitStateToValueFromState)
     }
     return new Store(initialValue);
@@ -2145,7 +2160,7 @@ export function hookstateMemo<P extends object>(
     propsAreEqual?: (prevProps: Readonly<P>, nextProps: Readonly<P>) => boolean
 ): React.NamedExoticComponent<P> {
     return memoOrigin(Component, (prevProps, nextProps) => {
-        reconnectDependencies(Object.keys(nextProps).map(i => nextProps[i]))
+        reconnectDependencies(Object.keys(nextProps).map(i => (nextProps as AnyRecord)[i]))
         return (propsAreEqual || shallowEqual)(prevProps, nextProps)
     })
 }
@@ -2158,7 +2173,7 @@ function memoIntercept<P extends object>(
     propsAreEqual?: (prevProps: Readonly<P>, nextProps: Readonly<P>) => boolean
 ): React.NamedExoticComponent<P> {
     return memoOrigin(Component, (prevProps, nextProps) => {
-        reconnectDependencies(Object.keys(nextProps).map(i => nextProps[i]), true)
+        reconnectDependencies(Object.keys(nextProps).map(i => (nextProps as AnyRecord)[i]), true)
         return (propsAreEqual || shallowEqual)(prevProps, nextProps)
     })
 }
@@ -2181,7 +2196,9 @@ function interceptReactHooks() {
         React['useImperativeHandle'] = useImperativeHandleIntercept;
     }
     if (!useMemoOrigin && React['useMemo']) {
-        useMemoOrigin = React['useMemo'];
+        // @types/react 18.3 made useMemo's deps required; React still accepts
+        // undefined, which useMemoIntercept passes through.
+        useMemoOrigin = React['useMemo'] as typeof useMemoOrigin;
         React['useMemo'] = useMemoIntercept;
     }
     if (!useCallbackOrigin && React['useCallback']) {

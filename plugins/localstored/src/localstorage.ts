@@ -37,20 +37,20 @@ export function localstored<S, E>(options?: {
             onInit: (state, extensionMethods) => {
                 stateAtRoot = state;
                 if (options?.key === undefined) {
-                    if (extensionMethods['identifier'] === undefined) {
+                    if ((extensionMethods as Record<string, any>)['identifier'] === undefined) {
                         throw Error('State is missing Identifiable extension')
                     }
-                    key = extensionMethods['identifier'](state)
+                    key = (extensionMethods as Record<string, any>)['identifier'](state)
                 } else {
                     key = options.key
                 }
-                if (extensionMethods['serialize'] !== undefined) {
-                    serializer = extensionMethods['serialize']
+                if ((extensionMethods as Record<string, any>)['serialize'] !== undefined) {
+                    serializer = (extensionMethods as Record<string, any>)['serialize']
                 } else {
                     serializer = (s) => () => JSON.stringify(s.get({ noproxy: true }))
                 }
-                if (extensionMethods['deserialize'] !== undefined) {
-                    deserializer = extensionMethods['deserialize'](state)
+                if ((extensionMethods as Record<string, any>)['deserialize'] !== undefined) {
+                    deserializer = (extensionMethods as Record<string, any>)['deserialize'](state)
                 } else {
                     deserializer = (s) => (v) => s.set(JSON.parse(v))
                 }

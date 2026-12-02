@@ -1,0 +1,22 @@
+{
+  "$schema": "https://typedoc-plugin-markdown.org/schema.json",
+  "entryPoints": [
+    "../../core/src/index.ts"
+  ],
+  "tsconfig": "../../core/tsconfig.build.json",
+  "plugin": [
+    "typedoc-plugin-markdown"
+  ],
+  "out": "build-api",
+  "router": "module",
+  "readme": "none",
+  "excludeExternals": true,
+  "categorizeByGroup": false,
+  "hidePageHeader": true,
+  "hidePageTitle": true,
+  "hideBreadcrumbs": true,
+  "sanitizeComments": true,
+  "gitRevision": "master",
+  "sourceLinkTemplate": "https://github.com/avkonst/hookstate/blob/{gitRevision}/{path}#L{line}",
+  "parametersFormat": "table"
+}

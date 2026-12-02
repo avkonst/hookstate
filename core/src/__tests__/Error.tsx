@@ -1,6 +1,6 @@
 import { useHookstate } from '../';
 
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react';
 
 test('error: should not allow set to another state value', async () => {
     const state1 = renderHook(() => {
@@ -22,13 +22,12 @@ test('error: should not allow create state from another state value', async () =
         return useHookstate({ prop1: [0, 0] })
     });
 
-    const state2 = renderHook(() => {
+    // An error thrown while rendering is rethrown by renderHook.
+    expect(() => renderHook(() => {
         return useHookstate(state1.result.current.get().prop1)
-    })
-
-    expect(state2.result.error?.message)
+    }))
         // tslint:disable-next-line: max-line-length
-        .toEqual(`Error: HOOKSTATE-101 [path: /]. See https://hookstate.js.org/docs/exceptions#hookstate-101`)
+        .toThrow(new Error(`Error: HOOKSTATE-101 [path: /]. See https://hookstate.js.org/docs/exceptions#hookstate-101`))
 });
 
 test('error: should not allow create state from another state value (nested)', async () => {
@@ -40,13 +39,11 @@ test('error: should not allow create state from another state value (nested)', a
         return useHookstate(state1.result.current)
     })
 
-    const state3 = renderHook(() => {
+    expect(() => renderHook(() => {
         return useHookstate(state2.result.current.prop1.get())
-    })
-
-    expect(state3.result.error?.message)
+    }))
         // tslint:disable-next-line: max-line-length
-        .toEqual(`Error: HOOKSTATE-101 [path: /]. See https://hookstate.js.org/docs/exceptions#hookstate-101`)
+        .toThrow(new Error(`Error: HOOKSTATE-101 [path: /]. See https://hookstate.js.org/docs/exceptions#hookstate-101`))
 });
 
 test('error: should not allow serialization of statelink', async () => {

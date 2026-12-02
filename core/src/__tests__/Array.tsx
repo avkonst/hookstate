@@ -1,6 +1,6 @@
 import { none, useHookstate } from '../';
 
-import { renderHook, act } from '@testing-library/react-hooks';
+import { renderHook, act } from '@testing-library/react';
 
 test('array: should rerender used', async () => {
     let renderTimes = 0
@@ -113,7 +113,7 @@ test('array: should rerender when keys used', async () => {
         renderTimes += 1;
         const value = [0, 1];
         // tslint:disable-next-line: no-string-literal
-        value['poluted'] = 1;
+        (value as any)['poluted'] = 1;
         return useHookstate<number[]>([0, 1])
     });
     expect(renderTimes).toStrictEqual(1);
@@ -141,9 +141,9 @@ test('array: should not rerender used undefined properties', async () => {
 
     expect(result.current.get().length).toStrictEqual(2);
     // tslint:disable-next-line: no-string-literal
-    expect(result.current['field']).toEqual(undefined)
+    expect((result.current as any)['field']).toEqual(undefined)
     // tslint:disable-next-line: no-string-literal
-    expect(result.current.get()['field']).toEqual(undefined)
+    expect((result.current.get() as any)['field']).toEqual(undefined)
     expect(result.current.get()[2]).toEqual(undefined)
 
     act(() => {

@@ -1,6 +1,6 @@
 {
     "name": "@hookstate/workspace",
-    "version": "4.0.0",
+    "private": true,
     "description": "The workspace for @hookstate.",
     "license": "MIT",
     "author": {
@@ -13,25 +13,39 @@
         "url": "https://github.com/avkonst/hookstate/issues"
     },
     "homepage": "https://github.com/avkonst/hookstate",
+    "packageManager": "pnpm@12.25.1",
     "engines": {
-        "node": ">=16",
-        "pnpm": ">=7.18.2"
+        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
     },
     "scripts": {
-        "build": "nx run-many --target=build --all",
-        "test": "nx run-many --target=test --all",
-        "test:ci": "nx run-many --target=test:ci --all",
-        "update:deps": "nx run-many --target=update:deps --all",
-        "clean": "nx run-many --target=clean --all",
-        "release": "nx run-many --target=release --all",
-        "nx:w": "nodemon node_modules/@nrwl/cli/bin/nx.js"
+        "build": "pnpm --filter \"./core\" --filter \"./plugins/*\" run build",
+        "typecheck": "tsc",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "coverage": "vitest run --coverage",
+        "docs:api": "pnpm --filter @hookstate/docs run build:api",
+        "docs:build": "pnpm --filter \"@hookstate/docs...\" run build",
+        "docs:start": "pnpm --filter \"@hookstate/docs^...\" run build && pnpm --filter @hookstate/docs run start",
+        "clean": "pnpm -r run clean",
+        "changeset": "changeset",
+        "release": "pnpm build && changeset publish",
+        "demos:build": "pnpm --filter \"@hookstate/todolist...\" --filter \"@hookstate/strictmode...\" run build && pnpm --filter @hookstate/todolist run build:app"
     },
     "devDependencies": {
-        "@nrwl/cli": "15.3.3",
-        "@nrwl/workspace": "15.3.3",
-        "jest": "28.1.2",
-        "nodemon": "^2.0.16",
-        "nx": "15.3.3",
-        "typescript": "4.6.2"
+        "@changesets/cli": "^3.1.0",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/react": "^16.3.3",
+        "@types/node": "^26.6.11",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@vitest/coverage-v8": "^5.1.2",
+        "jsdom": "^31.0.1",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "rimraf": "^6.1.4",
+        "rolldown": "^1.3.4",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.0",
+        "vitest": "^5.1.2"
     }
 }

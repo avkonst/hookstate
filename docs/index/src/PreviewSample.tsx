@@ -2,8 +2,7 @@ import React from 'react'
 
 import BrowserOnly from '@docusaurus/BrowserOnly';
 
-import Highlight, { PrismTheme, defaultProps } from 'prism-react-renderer';
-import theme from 'prism-react-renderer/themes/palenight';
+import { Highlight, themes } from 'prism-react-renderer';
 
 import { useHookstate } from '@hookstate/core';
 
@@ -49,15 +48,15 @@ const PreviewWithAsyncSource = (props: React.PropsWithChildren<{ url: string, sa
     </>
     
     return <>
-        <Highlight {...defaultProps} code={codeString} language="jsx" theme={theme as PrismTheme}>
+        <Highlight code={codeString} language="jsx" theme={themes.palenight}>
             {({ className, style, tokens, getLineProps, getTokenProps }) => (
             <pre className={className} style={style}>
                 {props.sampleFirst && sample}
                 
                 {tokens.map((line, i) => (
-                <div key={i} {...getLineProps({ line, key: i })}>
+                <div key={i} {...getLineProps({ line })}>
                     {line.map((token, key) => (
-                        <span key={key} {...getTokenProps({ token, key })} />
+                        <span key={key} {...getTokenProps({ token })} />
                     ))}
                 </div>
                 ))}

@@ -28,11 +28,8 @@
   <a href="./LICENSE">
     <img src="https://badgen.net/github/license/avkonst/hookstate?color=green" />
   </a>
-  <a href="https://travis-ci.com/avkonst/hookstate">
-    <img src="https://travis-ci.com/avkonst/hookstate.svg?branch=master" />
-  </a>
-  <a href="https://codecov.io/gh/avkonst/hookstate">
-    <img src="https://codecov.io/gh/avkonst/hookstate/branch/master/graph/badge.svg" />
+  <a href="https://github.com/avkonst/hookstate/actions/workflows/ci.yml">
+    <img src="https://github.com/avkonst/hookstate/actions/workflows/ci.yml/badge.svg?branch=master" />
   </a>
   <a href="https://www.npmjs.com/package/@hookstate/core">
     <img src="https://img.shields.io/npm/v/@hookstate/core.svg?maxAge=300&label=version&colorB=007ec6" />

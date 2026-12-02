@@ -1,6 +1,7 @@
-import { useHookstate, hookstate, none } from '../';
+import { useHookstate, hookstate, none, suspend } from '../';
+import React from 'react';
 
-import { renderHook, act } from '@testing-library/react-hooks';
+import { renderHook, render, act } from '@testing-library/react';
 
 test('primitive: should rerender used on promise resolve', async () => {
     let renderTimes = 0
@@ -301,14 +302,15 @@ test('primitive: should rerender used on promise reject', async () => {
     expect(() => result.current.get())
         .toThrow('Error: HOOKSTATE-103 [path: /]. See https://hookstate.js.org/docs/exceptions#hookstate-103');
 
-    try {
-        await act(async () => {
+    // The rejection is caught inside act: when act's callback rejects, React
+    // rejects act without flushing the rerender the state update queued.
+    await act(async () => {
+        try {
             await promise
-            return undefined
-        });
-    } catch (err) {
-        // ignore
-    }
+        } catch (err) {
+            // ignore
+        }
+    });
     expect(renderTimes).toStrictEqual(3);
     expect(result.current.promised).toStrictEqual(false);
     expect(result.current.error).toEqual('some error promise');
@@ -465,4 +467,20 @@ test('primitive: should set after promise reject', async () => {
     expect(result.current.promised).toStrictEqual(false);
     expect(result.current.error).toEqual(undefined);
     expect(result.current.get()).toEqual(5);
+});
+
+test('suspend: shows the fallback, then the state once resolved', async () => {
+    let resolve: (v: string[]) => void = () => {};
+    const state = hookstate(() => new Promise<string[]>(r => { resolve = r }));
+    const Items = () => {
+        const s = useHookstate(state);
+        return suspend(s) || <ul>{s.value.map(i => <li key={i}>{i}</li>)}</ul>;
+    };
+    const { container } = render(<React.Suspense fallback={<p>loading</p>}><Items /></React.Suspense>);
+    expect(container.textContent).toEqual('loading');
+
+    await act(async () => {
+        resolve(['a', 'b']);
+    });
+    expect(container.textContent).toEqual('ab');
 });

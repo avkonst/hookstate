@@ -1,0 +1,23 @@
+// Compiler options shared by the type check (tsconfig.json) and the
+// declaration build of each package (tsconfig.build.json).
+{
+    "compilerOptions": {
+        "target": "es2018",
+        "lib": ["es2020", "dom", "dom.iterable"],
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        // broadcast-channel's exports offer only `node` and `browser`
+        // conditions, and Hookstate runs in the browser.
+        "customConditions": ["browser"],
+        "jsx": "react-jsx",
+        "strict": true,
+        "noImplicitReturns": true,
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "isolatedModules": true,
+        "skipLibCheck": true,
+        "newLine": "lf",
+        // core reads process.env.NODE_ENV to detect development mode.
+        "types": ["node"]
+    }
+}

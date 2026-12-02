@@ -36,7 +36,7 @@ export function snapshotable<K extends string = string, S = StateValueAtPath, E 
                 return stateAtPath;
             }
             function isModified(s: State<StateValueAtPath, StateExtensionUnknown>, key: K | '___default') {
-                if (dependencies['compare'] === undefined) {
+                if ((dependencies as Record<string, any>)['compare'] === undefined) {
                     throw Error('State is missing Comparable extension');
                 }
                 let k: K | '___default' = key || '___default';
@@ -45,12 +45,12 @@ export function snapshotable<K extends string = string, S = StateValueAtPath, E 
                     throw Error(`Snapshot does not exist: ${k}`);
                 }
                 const stateAtPath = getByPath(snap, s.path);
-                return dependencies['compare'](s)(stateAtPath && stateAtPath.get({ stealth: true })) !== 0
+                return (dependencies as Record<string, any>)['compare'](s)(stateAtPath && stateAtPath.get({ stealth: true })) !== 0
             }
             return {
                 snapshot: (s) => (key, mod) => {
                     const mode = mod || 'upsert'
-                    if (dependencies['clone'] === undefined) {
+                    if ((dependencies as Record<string, any>)['clone'] === undefined) {
                         throw Error('State is missing Clonable extension');
                     }
                     let k: K | '___default' = key || '___default';
@@ -59,7 +59,7 @@ export function snapshotable<K extends string = string, S = StateValueAtPath, E 
                     if (mode === 'upsert' ||
                         (mode === 'insert' && !snap) ||
                         (mode === 'update' && snap)) {
-                        let v = dependencies['clone'](s)({ stealth: true })
+                        let v = (dependencies as Record<string, any>)['clone'](s)({ stealth: true })
                         if (snap) {
                             stateAtPath = getByPath(snap, s.path)
                             if (!stateAtPath) {
@@ -94,7 +94,7 @@ export function snapshotable<K extends string = string, S = StateValueAtPath, E 
                         let stateAtPath = getByPath(snap, s.path);
                         // get cloned, otherwise the state will keep mutation the object from snapshot
                         let tmpState = hookstate<StateValueAtPath, StateExtensionUnknown>(stateAtPath && stateAtPath.get({ stealth: true }));
-                        let valueAtPathCloned = dependencies['clone'](tmpState)({ stealth: true })
+                        let valueAtPathCloned = (dependencies as Record<string, any>)['clone'](tmpState)({ stealth: true })
                         s.set(valueAtPathCloned)
                         return stateAtPath as State<S, StateExtensionUnknown>
                     }

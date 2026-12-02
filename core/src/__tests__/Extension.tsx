@@ -1,6 +1,6 @@
 import { useHookstate, hookstate, extend, InferStateValueType, ExtensionFactory, destroy } from '../';
 
-import { renderHook, act } from '@testing-library/react-hooks';
+import { renderHook, act } from '@testing-library/react';
 
 interface MyExtensionMethods {
     extensionMethod(): number,
@@ -191,7 +191,7 @@ test('extension: common flow callbacks', async () => {
     expect(messages).toEqual([])
     messages.splice(0, messages.length);
 
-    console.warn = jest.fn()
+    console.warn = vi.fn()
     act(() => {
         result.current[0].f1.set(10)
     });
@@ -400,7 +400,7 @@ test('extension: common flow callbacks global state', async () => {
     messages.splice(0, messages.length);
 
 
-    console.warn = jest.fn()
+    console.warn = vi.fn()
     act(() => {
         result.current[0].f1.set(p => p + 1)
     });

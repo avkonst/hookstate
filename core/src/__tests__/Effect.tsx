@@ -1,7 +1,12 @@
 import { hookstate, useHookstate } from '../';
 
-import { renderHook, act } from '@testing-library/react-hooks';
-import { useEffect } from 'react';
+import { renderHook, act } from '@testing-library/react';
+// core intercepts useEffect by replacing it on React's exports object. A
+// bundled app reads React.useEffect when the hook runs, so it gets the
+// interceptor; under Vitest, Node's ESM loader binds a named
+// `import { useEffect }` to the original before core loads. These tests call
+// React.useEffect, as bundled code does.
+import React from 'react';
 
 test('primitive: should rerender stable', async () => {
     let renderTimes = 0
@@ -585,7 +590,7 @@ test('object: should rerender if used in useEffect', async () => {
     const { result } = renderHook(() => {
         renderTimes += 1
         let state = useHookstate({a: 0, b: 0})
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes += 1
             // mark used either first or both
             state.a.get() && state.b.get()
@@ -621,7 +626,7 @@ test('object: should rerender if nested object used in useEffect', async () => {
     const { result } = renderHook(() => {
         renderTimes += 1
         let state = useHookstate({a: 0, b: { c: 0, d: 0 }})
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes += 1
             // mark used either first or both
             state.a.get() && state.b.get()
@@ -650,7 +655,7 @@ test('object: should rerender if nested object used and updated in useEffect', a
     const { result } = renderHook(() => {
         renderTimes += 1
         let state = useHookstate({a: 0, b: { c: 0, d: 0 }})
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes += 1
             // mark used either first or both
             state.a.get() && state.b.get().c
@@ -686,7 +691,7 @@ test('object: should rerender if 2 states used in useEffect', async () => {
         renderTimes += 1
         let state1 = useHookstate({a: 0})
         let state2 = useHookstate({a: 0})
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes += 1
             // mark used either first or both
             state1.a.get() && state2.get().a
@@ -734,7 +739,7 @@ test('object: should rerender if 2 states but 1 used in useEffect', async () => 
         renderTimes += 1
         let state1 = useHookstate({a: 0})
         let state2 = useHookstate({a: 0})
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes += 1
             state2.get().a
         }, [state2])
@@ -861,11 +866,11 @@ test('object: should rerender if 1 state used in 2 useEffect', async () => {
         let state = useHookstate({ f1: { a: 0 }, f2: { a: 0 } })
         let state1 = state.f1
         let state2 = state.f2
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes1 += 1
             state1.get().a
         }, [state1])
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes2 += 1
             state2.get().a
         }, [state2])
@@ -907,11 +912,11 @@ test('object: should rerender if 1 state used in 2 useEffect (noproxy)', async (
         let state = useHookstate({ f1: { a: 0 }, f2: { a: 0 } })
         let state1 = state.f1
         let state2 = state.f2
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes1 += 1
             state1.get({ noproxy: true }).a
         }, [state1])
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes2 += 1
             state2.get({ noproxy: true }).a
         }, [state2])
@@ -953,11 +958,11 @@ test('object: should rerender if 1 state used in 2 useEffect', async () => {
         let state = useHookstate({ f1: 1, f2: 1 })
         let state1 = state.f1
         let state2 = state.f2
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes1 += 1
             state1.get()
         }, [state1])
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes2 += 1
             state2.get()
         }, [state2])
@@ -999,11 +1004,11 @@ test('object: should rerender if 1 state used in 2 useEffect (scopped state)', a
         let state = useHookstate({ f1: 1, f2: 1 })
         let state1 = useHookstate(state.f1)
         let state2 = useHookstate(state.f2)
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes1 += 1
             state1.get()
         }, [state1])
-        useEffect(() => {
+        React.useEffect(() => {
             effectTimes2 += 1
             state2.get()
         }, [state2])

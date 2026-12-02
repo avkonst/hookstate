@@ -29,7 +29,7 @@ we append new element to the state of tasks, using the `merge` method: `state.me
 ## `nested` state method
 
 You may have noticed that a state object mixes properties from the state value object (eg. `name` property from
-`taskState` state) and state methods (eg. `merge` property from [State](typedoc-hookstate-core#interfacesstatemethodsmd) interface). It is very likely that names of properties from your state objects will not collide with names of state methods.
+`taskState` state) and state methods (eg. `merge` property from [State](typedoc-hookstate-core#statemethods) interface). It is very likely that names of properties from your state objects will not collide with names of state methods.
 In other words, your objects are unlikely to have properties named, like `merge`, `set`, `get`, etc.
 However, it is more likely your objects may have properties with names like `value` or `error`, which also
 exist in state methods.
@@ -122,7 +122,7 @@ const state = useHookstate({ a: 1, b: 2 })
 const keys = state.keys // will be ['a', 'b'] for the above example
 ```
 
-Learn more about [State.keys](typedoc-hookstate-core.md#readonly-keys) in the API reference.
+Learn more about [State.keys](typedoc-hookstate-core.md#keys) in the API reference.
 
 ### Updating existing property
 
@@ -150,7 +150,7 @@ There are alternative, less efficient methods, resulting in the same mutation an
 state.set(p => ({ ...p, a: p.a + 1 }))
 ```
 
-The following sets only the property `a` but uses the current property value via the [State.value](typedoc-hookstate-core.md#readonly-value), which marks the property `a` as used by a component even if it was not used during the last rendering. In other words using nested property state in rendering or in action dispatch
+The following sets only the property `a` but uses the current property value via the [State.value](typedoc-hookstate-core.md#value), which marks the property `a` as used by a component even if it was not used during the last rendering. In other words using nested property state in rendering or in action dispatch
 has the same effect: a component is rerendered on property update.
 ```tsx
 state['a'].set(state.a.value + 1) // increments value of property a

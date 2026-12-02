@@ -3,6 +3,7 @@
 
 # Production
 /build
+/build-api
 
 # Generated files
 .docusaurus

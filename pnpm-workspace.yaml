@@ -1,4 +1,10 @@
 packages:
-  - 'core/**'
-  - 'plugins/**'
-  - 'docs/**'
+  - core
+  - plugins/*
+  - docs/index
+  - docs/demos/*
+
+# Dependencies whose install scripts may run. core-js (from Docusaurus) only
+# prints a funding message.
+allowBuilds:
+  core-js: false

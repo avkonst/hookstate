@@ -7,8 +7,10 @@ import {
     ExtensionFactory,
 } from '@hookstate/core'
 
-import { createStore } from 'redux';
-import { devToolsEnhancer } from 'redux-devtools-extension';
+// redux 5 marks createStore deprecated in favour of Redux Toolkit; the
+// legacy_ name is the same function without the deprecation.
+import { legacy_createStore as createStore } from 'redux';
+import { devToolsEnhancer } from '@redux-devtools/extension';
 
 function createReduxDevToolsLogger(
     stateAtRoot: State<StateValueAtRoot>, assignedId: string, onBreakpoint: () => void) {
@@ -38,7 +40,7 @@ function createReduxDevToolsLogger(
                             if (action.path.length === 0) {
                                 setState(stateAtRoot)
                             }
-                            let s = stateAtRoot;
+                            let s: any = stateAtRoot;
                             let valid = true;
                             for (let p of action.path) {
                                 if (s[p]) {
@@ -117,10 +119,10 @@ export function devtools<S, E extends {}>(options?: { key?: string }): Extension
                 }
 
                 if (options?.key === undefined) {
-                    if (extensionMethods['identifier'] === undefined) {
+                    if ((extensionMethods as Record<string, any>)['identifier'] === undefined) {
                         throw Error('State is missing Identifiable extension or Devtools key option')
                     }
-                    key = extensionMethods['identifier'](state)
+                    key = (extensionMethods as Record<string, any>)['identifier'](state)
                 } else {
                     key = options.key
                 }

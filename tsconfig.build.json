@@ -1,0 +1,16 @@
+// Emits the .d.ts files of one package into its dist/. Each library package
+// has a tsconfig.build.json that only extends this one, so ${configDir} is
+// that package's directory. Other @hookstate packages resolve to their built
+// declarations, so a package builds after the packages it imports.
+{
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "rootDir": "${configDir}/src",
+        "outDir": "${configDir}/dist",
+        "declaration": true,
+        "declarationMap": true,
+        "emitDeclarationOnly": true
+    },
+    "include": ["${configDir}/src"],
+    "exclude": ["${configDir}/src/__tests__", "${configDir}/src/**/*.test.ts"]
+}
