@@ -1403,8 +1403,8 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
     }
 
     get(options: { noproxy: true, stealth?: boolean }): S;
-    get(options?: { noproxy?: boolean, stealth?: boolean, __internalAllowPromised?: boolean }): Immutable<S>;
-    get(options?: { noproxy?: boolean, stealth?: boolean, __internalAllowPromised?: boolean }): S | Immutable<S> {
+    get(options?: { noproxy?: boolean, stealth?: boolean, __internalAllowPromised?: boolean, __internalNested?: boolean }): Immutable<S>;
+    get(options?: { noproxy?: boolean, stealth?: boolean, __internalAllowPromised?: boolean, __internalNested?: boolean }): S | Immutable<S> {
         const valueSource = this.getUntracked(options?.__internalAllowPromised)
         if (options?.stealth) {
             return valueSource as Immutable<S>;
@@ -1416,18 +1416,22 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
             } else if (Array.isArray(valueSource)) {
                 this.valueUsed = this.valueArrayImpl(valueSource as unknown as StateValueAtPath[]);
                 this.valueProxyMade = { proxy: this.valueUsed, source: valueSource, edition: this.valueEdition };
-            } else if (Object(valueSource) === valueSource) {
-                if ((valueSource as StateValueAtPath).constructor?.name === "Object") {
-                    this.valueUsed = this.valueObjectImpl(valueSource as unknown as object);
-                    this.valueProxyMade = { proxy: this.valueUsed, source: valueSource, edition: this.valueEdition };
-                } else {
-                    // any other object except Object, for example Date
-                    this.valueUsedNoProxy = true
-                    this.valueUsed = valueSource;
-                }
+            } else if (Object(valueSource) === valueSource
+                && (valueSource as StateValueAtPath).constructor?.name === "Object") {
+                this.valueUsed = this.valueObjectImpl(valueSource as unknown as object);
+                this.valueProxyMade = { proxy: this.valueUsed, source: valueSource, edition: this.valueEdition };
             } else {
+                // a primitive, or any other object than Object, for example
+                // Date or an instance of a class, which is not proxied
                 this.valueUsed = valueSource;
             }
+        }
+        if (this.valueUsed === valueSource && Object(valueSource) === valueSource && !options?.__internalNested) {
+            // An object that is not proxied is handed out as it is, so any part
+            // of it may be read: it is used entirely. Reading it only to reach a
+            // nested state does not use it entirely, or a change of any of its
+            // properties would render the component again (#371).
+            this.valueUsedNoProxy = true
         }
         if (options?.noproxy) {
             this.valueUsedNoProxy = true
@@ -1812,7 +1816,12 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
             }
 
             let nestedGetter = (prop: PropertyKey) => {
-                const currentValue = this.get({ __internalAllowPromised: prop === '$$typeof' || prop === 'constructor' });
+                const currentValue = this.get({
+                    __internalAllowPromised: prop === '$$typeof' || prop === 'constructor',
+                    // reaching a nested state does not use the value entirely,
+                    // unlike the Object.prototype properties below
+                    __internalNested: !(prop in Object.prototype)
+                });
 
                 if (prop in Object.prototype) {
                     // Mark it used entirely, so changes to the value

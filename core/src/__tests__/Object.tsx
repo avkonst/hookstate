@@ -1,6 +1,7 @@
-import { useHookstate, hookstate, none, isHookstateValue, isHookstate } from '../';
+import { useHookstate, hookstate, none, isHookstateValue, isHookstate, State } from '../';
 
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, render, act } from '@testing-library/react';
+import React from 'react';
 
 test('object: should rerender used', async () => {
     let renderTimes = 0
@@ -522,4 +523,52 @@ test('object: nested with a symbol key is an error, for types and at runtime', a
 
     expect(state.nested('a').get()).toStrictEqual('a')
     expect(state.get({ noproxy: true })[id]).toStrictEqual('hidden')
+});
+
+// #371: a state holding a class instance, rather than a plain object.
+// Reaching a property's state marked the whole instance used, so a change
+// of any property rendered every component that reached into it.
+test('object: a class instance renders only the components that used the changed property', async () => {
+    class AppState {
+        a = 0
+        b = 0
+    }
+    let parentRenders = 0
+    let childRenders = 0
+    let increment = () => {}
+
+    const Child = (props: { count: State<number> }) => {
+        childRenders += 1
+        const count = useHookstate(props.count)
+        increment = () => count.set(c => c + 1)
+        return <>{count.get()}</>
+    }
+    const Parent = () => {
+        parentRenders += 1
+        const state = useHookstate(() => new AppState())
+        return <>{state.a.get()}<Child count={state.b} /></>
+    }
+
+    const { container } = render(<Parent />)
+    act(() => increment())
+    expect(container.textContent).toStrictEqual('01')
+    expect(childRenders).toStrictEqual(2)
+    expect(parentRenders).toStrictEqual(1)
+});
+
+test('object: a class instance read entirely renders on a change of any property', async () => {
+    class AppState {
+        a = 0
+        b = 0
+    }
+    let renders = 0
+    const { result } = renderHook(() => {
+        renders += 1
+        const state = useHookstate(() => new AppState())
+        state.a.get() // reaches a nested state first
+        state.get().b // then reads the instance entirely
+        return state
+    })
+    act(() => result.current.b.set(1))
+    expect(renders).toStrictEqual(2)
 });

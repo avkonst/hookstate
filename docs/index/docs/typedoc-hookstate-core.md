@@ -7,7 +7,7 @@ title: API @hookstate/core
 
 ### Configuration
 
-Defined in: [index.ts:2083](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2083)
+Defined in: [index.ts:2100](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2100)
 
 A type of an argument of the configure function
 
@@ -17,7 +17,7 @@ A type of an argument of the configure function
 
 > **interceptDependencyListsMode**: `"always"` \| `"development"` \| `"never"`
 
-Defined in: [index.ts:2097](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2097)
+Defined in: [index.ts:2114](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2114)
 
 By default Hookstate intercepts calls to useEffect, useMemo and
 other functions where a dependency lists are used as arguments.
@@ -35,7 +35,7 @@ for example useEffect by useHookstateEffect
 
 > **isDevelopmentMode**: `boolean`
 
-Defined in: [index.ts:2104](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2104)
+Defined in: [index.ts:2121](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2121)
 
 Defines is Hookstate is running in a development mode.
 Development mode enables additional checking and HMR support.
@@ -46,7 +46,7 @@ It might not work in all environments and so expected to be provided by an appli
 
 > **promiseDetector**: (`p`) => `boolean`
 
-Defined in: [index.ts:2110](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2110)
+Defined in: [index.ts:2127](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2127)
 
 A callback which allows Hookstate to detect if a provided variable is a promise or not.
 This allows to enable Hookstate working in Angular environment when Promises are wrapped by zone.js,
@@ -66,7 +66,7 @@ which breaks standard promise resolution / detection convention.
 
 ### Extension
 
-Defined in: [index.ts:370](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L370)
+Defined in: [index.ts:372](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L372)
 
 For extension developers only.
 Set of callbacks, an extension may subscribe to.
@@ -92,7 +92,7 @@ with methods of its own can be passed where any extension is accepted,
 
 > `optional` **onCreate**(`state`, `extensionsCallbacks`): \{ readonly \[K in string \| number \| symbol\]: (state: State\<any, E & I\>) =\> E\[K\] \}
 
-Defined in: [index.ts:371](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L371)
+Defined in: [index.ts:373](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L373)
 
 ###### Parameters
 
@@ -109,7 +109,7 @@ Defined in: [index.ts:371](https://github.com/avkonst/hookstate/blob/master/core
 
 > `optional` **onDestroy**(`state`): `void`
 
-Defined in: [index.ts:386](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L386)
+Defined in: [index.ts:388](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L388)
 
 ###### Parameters
 
@@ -125,7 +125,7 @@ Defined in: [index.ts:386](https://github.com/avkonst/hookstate/blob/master/core
 
 > `optional` **onInit**(`state`, `extensionsCallbacks`): `void`
 
-Defined in: [index.ts:377](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L377)
+Defined in: [index.ts:379](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L379)
 
 ###### Parameters
 
@@ -142,7 +142,7 @@ Defined in: [index.ts:377](https://github.com/avkonst/hookstate/blob/master/core
 
 > `optional` **onPremerge**(`state`, `value`, `rootState`): `void`
 
-Defined in: [index.ts:384](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L384)
+Defined in: [index.ts:386](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L386)
 
 ###### Parameters
 
@@ -160,7 +160,7 @@ Defined in: [index.ts:384](https://github.com/avkonst/hookstate/blob/master/core
 
 > `optional` **onPreset**(`state`, `value`, `rootState`): `void`
 
-Defined in: [index.ts:383](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L383)
+Defined in: [index.ts:385](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L385)
 
 ###### Parameters
 
@@ -178,7 +178,7 @@ Defined in: [index.ts:383](https://github.com/avkonst/hookstate/blob/master/core
 
 > `optional` **onSet**(`state`, `descriptor`, `rootState`): `void`
 
-Defined in: [index.ts:385](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L385)
+Defined in: [index.ts:387](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L387)
 
 ###### Parameters
 
@@ -236,7 +236,7 @@ an array of numbers, not strings like with `Object.keys`.
 
 > **ornull**: [`InferStateOrnullType`](#inferstateornulltype)\<`S`, `E`\>
 
-Defined in: [index.ts:237](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L237)
+Defined in: [index.ts:238](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L238)
 
 If state value is null or undefined, returns state value.
 Otherwise, it returns this state instance but
@@ -391,7 +391,7 @@ value with the argument converted to string and sets the result to the state.
 
 > **nested**\<`K`\>(`key`): [`State`](#state)\<`S`\[`K`\], `E`\>
 
-Defined in: [index.ts:228](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L228)
+Defined in: [index.ts:229](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L229)
 
 Returns nested state by key.
 `state.nested('myprop')` returns the same as `state.myprop` or `state['myprop']`,
@@ -403,13 +403,13 @@ but also works for properties, which names collide with names of state methods.
 
 | Type Parameter |
 | ------ |
-| <a id="type-parameter-k"></a> `K` *extends* `string` \| `number` \| `symbol` |
+| <a id="type-parameter-k"></a> `K` *extends* `string` \| `number` |
 
 ###### Parameters
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `key` | `K` | child property name or index |
+| `key` | `K` | child property name or index. Symbol keys are not nested states: they stay on the value, where extensions keep hidden data. |
 
 ###### Returns
 
@@ -444,7 +444,7 @@ Partial updates can be also done by walking the nested states and setting those.
 
 > **ExtensionFactory**\<`S`, `I`, `E`\> = (`typemarker?`) => [`Extension`](#extension)\<`S`, `I`, `E`\>
 
-Defined in: [index.ts:389](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L389)
+Defined in: [index.ts:391](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L391)
 
 #### Type Parameters
 
@@ -551,7 +551,7 @@ Defined in: [index.ts:95](https://github.com/avkonst/hookstate/blob/master/core/
 
 > **InferKeysOfType**\<`T`, `U`, `B`\> = `{ [P in keyof T]: 0 extends 1 & T[P] ? never : B extends true ? T[P] extends U ? U extends T[P] ? P : never : never : T[P] extends U ? P : never }`\[keyof `T`\]
 
-Defined in: [index.ts:246](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L246)
+Defined in: [index.ts:247](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L247)
 
 Returns an interface stripped of all keys that don't resolve to U, defaulting 
 to a non-strict comparison of T[key] extends U. Setting B to true performs
@@ -572,7 +572,7 @@ Keys typed `any` are stripped too: `any` does not resolve to any type in particu
 
 > **InferReturnType**\<`V`\> = `V` *extends* (...`args`) => infer R ? [`InferReturnType`](#inferreturntype)\<`R`\> : `V`
 
-Defined in: [index.ts:291](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L291)
+Defined in: [index.ts:292](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L292)
 
 #### Type Parameters
 
@@ -586,7 +586,7 @@ Defined in: [index.ts:291](https://github.com/avkonst/hookstate/blob/master/core
 
 > **InferStateExtensionType**\<`V`\> = [`InferReturnType`](#inferreturntype)\<`V`\> *extends* `__State`\<infer \_, infer E\> ? `E` : [`InferReturnType`](#inferreturntype)\<`V`\> *extends* [`Extension`](#extension)\<infer \_, infer \_, infer E\> ? `E` : `V`
 
-Defined in: [index.ts:287](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L287)
+Defined in: [index.ts:288](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L288)
 
 A routine which allows to extract extension methods / properties type of a state.
 Useful for extension developers.
@@ -636,7 +636,7 @@ Return type of [State.ornull](#ornull).
 
 > **InferStateValueType**\<`V`\> = [`InferReturnType`](#inferreturntype)\<`V`\> *extends* `__State`\<infer S, infer \_\> ? `S` : `V`
 
-Defined in: [index.ts:282](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L282)
+Defined in: [index.ts:283](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L283)
 
 A routine which allows to extract value type of a state. Useful for extension developers.
 
@@ -720,9 +720,9 @@ Type of an argument of [State.set](#set).
 
 ### State
 
-> **State**\<`S`, `E`\> = `__State`\<`S`, `E`\> & [`StateMethods`](#statemethods)\<`S`, `E`\> & `E` & (`S` *extends* `ReadonlyArray`\<infer U\> ? `ReadonlyArray`\<[`State`](#state)\<`U`, `E`\>\> : `S` *extends* `object` ? `Omit`\<`{ readonly [K in keyof Required<S>]: State<S[K], E> }`, keyof [`StateMethods`](#statemethods)\<`S`, `E`\> \| [`InferKeysOfType`](#inferkeysoftype)\<`S`, `Function`\> \| keyof `E`\> : `object`)
+> **State**\<`S`, `E`\> = `__State`\<`S`, `E`\> & [`StateMethods`](#statemethods)\<`S`, `E`\> & `E` & (`S` *extends* `ReadonlyArray`\<infer U\> ? `ReadonlyArray`\<[`State`](#state)\<`U`, `E`\>\> : `S` *extends* `object` ? `Omit`\<`{ readonly [K in Exclude<keyof Required<S>, symbol>]: State<S[K], E> }`, keyof [`StateMethods`](#statemethods)\<`S`, `E`\> \| [`InferKeysOfType`](#inferkeysoftype)\<`S`, `Function`\> \| keyof `E`\> : `object`)
 
-Defined in: [index.ts:302](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L302)
+Defined in: [index.ts:303](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L303)
 
 Type of a result of [hookstate](#hookstate) and [useHookstate](#usehookstate) functions
 
@@ -752,7 +752,7 @@ from an object calling [State.set](#set) or [State.merge](#merge).
 
 > **configure**(`config`): `void`
 
-Defined in: [index.ts:2127](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2127)
+Defined in: [index.ts:2144](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2144)
 
 Configures Hookstate behavior globally. This is for special cases only, when default
 heuristics fail to work in a specific environment.
@@ -773,7 +773,7 @@ heuristics fail to work in a specific environment.
 
 > **destroy**\<`S`, `E`\>(`state`): `void`
 
-Defined in: [index.ts:443](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L443)
+Defined in: [index.ts:445](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L445)
 
 A method to destroy a global state and resources allocated by the extensions
 
@@ -800,7 +800,7 @@ A method to destroy a global state and resources allocated by the extensions
 
 > **extend**\<`S`, `E`, `E1`, `E2`, `E3`, `E4`, `E5`\>(`e1?`, `e2?`, `e3?`, `e4?`, `e5?`): [`ExtensionFactory`](#extensionfactory)\<`S`, `E`, `E5` & `E4` & `E3` & `E2` & `E1`\>
 
-Defined in: [index.ts:465](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L465)
+Defined in: [index.ts:467](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L467)
 
 A function combines multiple extensions into one extension and returns it
 Browse an example [here](https://hookstate.js.org/docs/extensions-snapshotable)
@@ -839,7 +839,7 @@ Browse an example [here](https://hookstate.js.org/docs/extensions-snapshotable)
 
 > **hookstate**\<`S`, `E`\>(`source`, `extension?`): `never`
 
-Defined in: [index.ts:391](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L391)
+Defined in: [index.ts:393](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L393)
 
 ##### Type Parameters
 
@@ -863,7 +863,7 @@ Defined in: [index.ts:391](https://github.com/avkonst/hookstate/blob/master/core
 
 > **hookstate**\<`S`, `E`\>(`initial`, `extension?`): [`State`](#state)\<`S`, `E`\>
 
-Defined in: [index.ts:426](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L426)
+Defined in: [index.ts:428](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L428)
 
 Creates new state and returns it.
 
@@ -912,7 +912,7 @@ use the returned result in the component's logic.
 
 > **hookstateMemo**\<`T`\>(`Component`, `propsAreEqual?`): `MemoExoticComponent`\<`T`\>
 
-Defined in: [index.ts:2246](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2246)
+Defined in: [index.ts:2263](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2263)
 
 #### Type Parameters
 
@@ -937,7 +937,7 @@ Defined in: [index.ts:2246](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **isHookstate**(`v`): `boolean`
 
-Defined in: [index.ts:450](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L450)
+Defined in: [index.ts:452](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L452)
 
 A method to check if a variable is an instance of Hookstate State
 
@@ -957,7 +957,7 @@ A method to check if a variable is an instance of Hookstate State
 
 > **isHookstateValue**(`v`): `boolean`
 
-Defined in: [index.ts:457](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L457)
+Defined in: [index.ts:459](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L459)
 
 A method to check if a variable is an instance of traced (wrapped in a proxy) Hookstate Value
 
@@ -979,7 +979,7 @@ A method to check if a variable is an instance of traced (wrapped in a proxy) Ho
 
 > **StateFragment**\<`S`, `E`\>(`props`): `never`
 
-Defined in: [index.ts:849](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L849)
+Defined in: [index.ts:851](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L851)
 
 ##### Type Parameters
 
@@ -1006,7 +1006,7 @@ Defined in: [index.ts:849](https://github.com/avkonst/hookstate/blob/master/core
 
 > **StateFragment**\<`S`, `E`\>(`props`): `ReactElement`
 
-Defined in: [index.ts:866](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L866)
+Defined in: [index.ts:868](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L868)
 
 Allows to use a state without defining a functional react component.
 It can be also used in class-based React components. It is also
@@ -1038,7 +1038,7 @@ particularly useful for creating *scoped* states.
 
 > **StateFragment**\<`S`, `E`\>(`props`): `ReactElement`
 
-Defined in: [index.ts:881](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L881)
+Defined in: [index.ts:883](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L883)
 
 Allows to use a state without defining a functional react component.
 See more at [StateFragment](#statefragment)
@@ -1072,7 +1072,7 @@ See more at [StateFragment](#statefragment)
 
 > **suspend**\<`S`, `E`\>(`state`): `FunctionComponentElement`\<\{ \}\> \| `undefined`
 
-Defined in: [index.ts:906](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L906)
+Defined in: [index.ts:908](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L908)
 
 If the state is promised, returns an element that suspends rendering until
 the promise settles, so the nearest `React.Suspense` boundary shows its
@@ -1103,7 +1103,7 @@ fallback meanwhile. Otherwise, returns `undefined`.
 
 > **useHookstate**\<`S`, `E`\>(`source`, `extension?`): `never`
 
-Defined in: [index.ts:546](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L546)
+Defined in: [index.ts:548](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L548)
 
 **Warning:** Initializing a local state to a promise without using
 an initializer callback function, which returns a Promise,
@@ -1132,7 +1132,7 @@ Use `useHookstate(() => your_promise)` instead of `useHookstate(your_promise)`.
 
 > **useHookstate**\<`S`, `E`\>(`source`, `extension`): `never`
 
-Defined in: [index.ts:550](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L550)
+Defined in: [index.ts:552](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L552)
 
 **Warning:** Initializing a local state to a promise without using
 an initializer callback function, which returns a Promise,
@@ -1161,7 +1161,7 @@ Use `useHookstate(() => your_promise)` instead of `useHookstate(your_promise)`.
 
 > **useHookstate**\<`S`, `E`\>(`source`): [`State`](#state)\<`S`, `E`\>
 
-Defined in: [index.ts:581](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L581)
+Defined in: [index.ts:583](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L583)
 
 Enables a functional React component to use a state,
 either created by [hookstate](#hookstate) (*global* state) or
@@ -1206,7 +1206,7 @@ or in effects) or it's children.
 
 > **useHookstate**\<`S`, `E`\>(`source`, `extension?`): [`State`](#state)\<`S`, `E`\>
 
-Defined in: [index.ts:611](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L611)
+Defined in: [index.ts:613](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L613)
 
 This function enables a functional React component to use a state,
 created per component by [useHookstate](#usehookstate) (*local* state).
@@ -1256,7 +1256,7 @@ or in effects) or it's children.
 
 > **useHookstateCallback**\<`T`\>(`callback`, `deps`): `T`
 
-Defined in: [index.ts:2233](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2233)
+Defined in: [index.ts:2250](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2250)
 
 #### Type Parameters
 
@@ -1281,7 +1281,7 @@ Defined in: [index.ts:2233](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateEffect**(`effect`, `deps?`): `void`
 
-Defined in: [index.ts:2183](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2183)
+Defined in: [index.ts:2200](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2200)
 
 #### Parameters
 
@@ -1300,7 +1300,7 @@ Defined in: [index.ts:2183](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateImperativeHandle**\<`T`, `R`\>(`ref`, `init`, `deps?`): `void`
 
-Defined in: [index.ts:2213](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2213)
+Defined in: [index.ts:2230](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2230)
 
 #### Type Parameters
 
@@ -1327,7 +1327,7 @@ Defined in: [index.ts:2213](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateInsertionEffect**(`effect`, `deps?`): `void`
 
-Defined in: [index.ts:2203](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2203)
+Defined in: [index.ts:2220](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2220)
 
 #### Parameters
 
@@ -1346,7 +1346,7 @@ Defined in: [index.ts:2203](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateLayoutEffect**(`effect`, `deps?`): `void`
 
-Defined in: [index.ts:2193](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2193)
+Defined in: [index.ts:2210](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2210)
 
 #### Parameters
 
@@ -1365,7 +1365,7 @@ Defined in: [index.ts:2193](https://github.com/avkonst/hookstate/blob/master/cor
 
 > **useHookstateMemo**\<`T`\>(`factory`, `deps`): `T`
 
-Defined in: [index.ts:2223](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2223)
+Defined in: [index.ts:2240](https://github.com/avkonst/hookstate/blob/master/core/src/index.ts#L2240)
 
 #### Type Parameters
 
