@@ -971,6 +971,53 @@ const SelfMethodsID = Symbol('ProxyMarker');
 
 const RootPath: Path = [];
 
+/**
+ * Throws HOOKSTATE-102 when a value about to be stored at `path` holds
+ * a value read from a state (the proxy that get and value return) or a State,
+ * for example after `state.set({ ...state.value, x: 1 })`.
+ * Stored in the state, such a proxy reads the state through itself,
+ * and the next read overflows the call stack (#384).
+ * The properties of the value are always checked; in development mode,
+ * all the plain objects and arrays nested in it.
+ */
+function assertNoNestedStateValues(path: Path, value: StateValueAtPath) {
+    assertNoStateValuesIn(path, value, configuration.isDevelopmentMode ? new Set() : undefined)
+}
+
+function assertNoStateValuesIn(path: Path, value: StateValueAtPath, visited: Set<object> | undefined) {
+    const isArray = Array.isArray(value)
+    // other objects, such as a Date, are stored as they are and never proxied
+    if (!isArray && (Object(value) !== value || value.constructor?.name !== 'Object')) {
+        return
+    }
+    if (visited) {
+        if (visited.has(value)) {
+            return
+        }
+        visited.add(value)
+    }
+    const check = (key: string | number, child: StateValueAtPath) => {
+        if (Object(child) !== child) {
+            return
+        }
+        if (child[SelfMethodsID] || child[self]) {
+            throw new StateInvalidUsageError(path.concat(key), ErrorId.SetStateToValueFromState)
+        }
+        if (visited) {
+            assertNoStateValuesIn(path.concat(key), child, visited)
+        }
+    }
+    if (isArray) {
+        for (let i = 0; i < value.length; i++) {
+            check(i, value[i])
+        }
+    } else {
+        for (const key of Object.keys(value)) {
+            check(key, value[key])
+        }
+    }
+}
+
 type Writeable<T> = { -readonly [P in keyof T]: T[P] };
 
 class Store implements Subscribable {
@@ -1377,15 +1424,18 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
         return this.get()
     }
 
-    setUntrackedV4(newValue: SetStateAction<S>): SetActionDescriptor | null {
+    // merge checks its source value itself, before writing it into the current one
+    setUntrackedV4(newValue: SetStateAction<S>, nestedChecked?: boolean): SetActionDescriptor | null {
         if (typeof newValue === 'function') {
             newValue = (newValue as ((prevValue: S) => S))(this.getUntracked());
         }
         this.store.preset(this.self() as unknown as State<StateValueAtPath, {}>, newValue)
 
         if (Object(newValue) === newValue && (newValue as AnyRecord)[SelfMethodsID]) {
-            // TODO check on read instead as it might escape as nested on set anyway
             throw new StateInvalidUsageError(this.path, ErrorId.SetStateToValueFromState)
+        }
+        if (!nestedChecked) {
+            assertNoNestedStateValues(this.path, newValue)
         }
         if (newValue !== Object(newValue) && newValue === this.getUntracked(true)) {
             // this is primitive value and has not changed
@@ -1416,6 +1466,9 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
             sourceValue = (sourceValue as Function)(currentValue);
         }
         this.store.premerge(this.self() as unknown as State<StateValueAtPath, {}>, sourceValue)
+        // Checked before the merge writes into the current value. The source itself
+        // may be read from a state, as merge copies only its properties.
+        assertNoNestedStateValues(this.path, sourceValue)
 
         if (Array.isArray(currentValue)) {
             if (Array.isArray(sourceValue)) {
@@ -1424,7 +1477,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                     ad.actions[currentValue.push(e) - 1] = "I"
                 })
                 if (Object.keys(ad.actions).length > 0) {
-                    this.setUntrackedV4(currentValue)
+                    this.setUntrackedV4(currentValue, true)
                     return ad
                 }
                 return null
@@ -1456,7 +1509,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                     (currentValue as unknown as []).splice(p, 1)
                 })
                 if (Object.keys(ad.actions).length > 0) {
-                    this.setUntrackedV4(currentValue)
+                    this.setUntrackedV4(currentValue, true)
                     return ad
                 }
                 return null
@@ -1478,7 +1531,7 @@ class StateMethodsImpl<S, E> implements StateMethods<S, E>, Subscribable, Subscr
                 }
             })
             if (Object.keys(ad.actions).length > 0) {
-                this.setUntrackedV4(currentValue)
+                this.setUntrackedV4(currentValue, true)
                 return ad
             }
             return null

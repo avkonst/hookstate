@@ -44,13 +44,27 @@ const state2 = useHookstate(
 
 ## HOOKSTATE-102
 
-Happens when state is set to a new value, which is a value of another state.
+Happens when state is set or merged to a new value which is, or holds, a value of a state: the object that `get()` and `value` return, from this state or another one, or a State itself. Stored in a state, such a value would read the state through itself, and reading the state would overflow the call stack.
 
 ```tsx
 const state1 = useHookstate(...)
 const state2 = useHookstate(...)
 state2.set(state1.value) // <== Error!
+state2.set({ prop: state1.prop.value }) // <== Error!
+state2.merge({ prop: state1.prop.value }) // <== Error!
 ```
+
+A common way to run into it is to spread the current value to change one property:
+
+```tsx
+const state = useHookstate({ inner: { n: 1 }, x: 0 })
+state.set({ ...state.value, x: 1 }) // <== Error! state.value.inner is a value of the state
+state.set(p => ({ ...p, x: 1 })) // <== OK, the updater receives the plain value
+state.merge({ x: 1 }) // <== OK
+state.x.set(1) // <== OK
+```
+
+The properties of the new value are always checked. In [development mode](typedoc-hookstate-core#isdevelopmentmode), so are the plain objects and arrays nested in it at any depth.
 
 If you would like to set state value from a clone of a state, you may do something along this line:
 
