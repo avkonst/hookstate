@@ -9,7 +9,6 @@ yarn-error.log*
 .DS_Store
 
 **/.idea
-**/.netlify
 **/.firebase
 
 **/build
